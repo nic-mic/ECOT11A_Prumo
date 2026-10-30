@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: obra.nome }) %>
+<body>
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <main class="app-conteudo">
+      <div class="cabecalho-pagina">
+        <div>
+          <a href="/obras" class="link-voltar">← Obras</a>
+          <h1><%= obra.nome %></h1>
+        </div>
+        <span class="etiqueta <%= statusLabel[obra.status].classe %>"><%= statusLabel[obra.status].texto %></span>
+      </div>
+
+      <div class="progresso-obra">
+        <span class="barra-progresso">
+          <span class="barra-progresso-preenchimento" style="width: <%= progresso %>%"></span>
+        </span>
+        <span class="mono"><%= progresso %>% concluído</span>
+      </div>
+
+      <div class="grade-dashboard">
+        <div class="card">
+          <div class="card-titulo-linha">
+            <h2>Etapas</h2>
+          </div>
+
+          <% if (erroEtapa) { %>
+          <div class="alerta alerta-erro" role="alert"><span><%= erroEtapa %></span></div>
+          <% } %>
+
+          <% if (etapas.length === 0) { %>
+          <p class="texto-vazio">Nenhuma etapa cadastrada ainda.</p>
+          <% } else { %>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>Etapa</th>
+                  <th>Peso</th>
+                  <th>Responsável</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% etapas.forEach((etapa) => { %>
+                <tr>
+                  <td><%= etapa.nome %></td>
+                  <td class="mono"><%= etapa.percentual %>%</td>
+                  <td>
+                    <form method="POST" action="/obras/<%= obra.id %>/etapas/<%= etapa.id %>/responsavel">
+                      <select name="responsavelId" class="campo-select-linha" data-auto-submit>
+                        <option value="">Sem responsável</option>
+                        <% responsaveisDisponiveis.forEach((usuario) => { %>
+                        <option value="<%= usuario.id %>" <%= etapa.responsavel_id === usuario.id ? 'selected' : '' %>>
+                          <%= usuario.nome %>
+                        </option>
+                        <% }) %>
+                      </select>
+                    </form>
+                  </td>
+                  <td>
+                    <form method="POST" action="/obras/<%= obra.id %>/etapas/<%= etapa.id %>/status">
+                      <select name="status" class="campo-select-linha" data-auto-submit>
+                        <option value="pendente" <%= etapa.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
+                        <option value="andamento" <%= etapa.status === 'andamento' ? 'selected' : '' %>>Em andamento</option>
+                        <option value="concluida" <%= etapa.status === 'concluida' ? 'selected' : '' %>>Concluída</option>
+                      </select>
+                    </form>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+
+          <form method="POST" action="/obras/<%= obra.id %>/etapas" class="form-etapa">
+            <div class="campo campo-etapa">
+              <label for="nova-etapa-nome">Adicionar etapa</label>
+              <input type="text" id="nova-etapa-nome" name="nome" placeholder="Ex: Fundação" required />
+            </div>
+            <div class="campo campo-etapa campo-estado">
+              <label for="nova-etapa-percentual">Peso (%)</label>
+              <input type="number" id="nova-etapa-percentual" name="percentual" min="0" max="100" placeholder="0" />
+            </div>
+            <div class="campo campo-etapa">
+              <label for="nova-etapa-responsavel">Responsável</label>
+              <select id="nova-etapa-responsavel" name="responsavelId">
+                <option value="">Sem responsável</option>
+                <% responsaveisDisponiveis.forEach((usuario) => { %>
+                <option value="<%= usuario.id %>"><%= usuario.nome %></option>
+                <% }) %>
+              </select>
+            </div>
+            <button type="submit" class="botao botao-secundario">Adicionar</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-titulo-linha">
+            <h2>Dados da obra</h2>
+          </div>
+
+          <% if (erro) { %>
+          <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
+          <% } %>
+
+          <form method="POST" action="/obras/<%= obra.id %>" novalidate>
+            <div class="campo">
+              <label for="obra-nome">Nome</label>
+              <input type="text" id="obra-nome" name="nome" value="<%= obra.nome %>" required />
+            </div>
+
+            <div class="campo">
+              <label for="obra-endereco">Endereço</label>
+              <input type="text" id="obra-endereco" name="endereco" value="<%= obra.endereco || '' %>" />
+            </div>
+
+            <div class="linha-campos">
+              <div class="campo">
+                <label for="obra-cidade">Cidade</label>
+                <input type="text" id="obra-cidade" name="cidade" value="<%= obra.cidade || '' %>" />
+              </div>
+
+              <div class="campo campo-estado">
+                <label for="obra-estado">UF</label>
+                <input type="text" id="obra-estado" name="estado" value="<%= obra.estado || '' %>" maxlength="2" />
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="obra-status">Status</label>
+              <select id="obra-status" name="status">
+                <% Object.keys(statusLabel).forEach((chave) => { %>
+                <option value="<%= chave %>" <%= obra.status === chave ? 'selected' : '' %>><%= statusLabel[chave].texto %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="linha-campos">
+              <div class="campo">
+                <label for="obra-inicio">Início previsto</label>
+                <input type="date" id="obra-inicio" name="dataInicio" value="<%= obra.data_inicio || '' %>" />
+              </div>
+
+              <div class="campo">
+                <label for="obra-fim">Prazo final</label>
+                <input type="date" id="obra-fim" name="dataFim" value="<%= obra.data_fim || '' %>" />
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="obra-anotacoes">Anotações</label>
+              <textarea id="obra-anotacoes" name="anotacoes" rows="4"><%= obra.anotacoes || '' %></textarea>
+            </div>
+
+            <div class="campo-acoes">
+              <button type="submit" class="botao botao-primario">Salvar alterações</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/etapas.js"></script>
+</body>
+</html>

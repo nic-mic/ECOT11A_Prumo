@@ -6,14 +6,14 @@
     <%- include('../partials/sidebar') %>
 
     <main class="app-conteudo">
-      <%- include('../partials/cabecalho-pagina', { titulo: 'Obras', acaoTexto: '+ Nova obra', acaoHref: '#' }) %>
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Obras', acaoTexto: '+ Nova obra', acaoModalAlvo: 'modal-nova-obra' }) %>
 
       <div class="card">
         <div class="barra-ferramentas">
           <div class="abas abas-barra-ferramentas" role="tablist">
             <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todas <span class="aba-contagem"><%= totais.todas %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Em andamento <span class="aba-contagem"><%= totais.andamento %></span></button>
             <button type="button" class="aba" role="tab" aria-selected="false">Planejadas <span class="aba-contagem"><%= totais.planejadas %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Em andamento <span class="aba-contagem"><%= totais.andamento %></span></button>
             <button type="button" class="aba" role="tab" aria-selected="false">Atrasadas <span class="aba-contagem"><%= totais.atrasadas %></span></button>
           </div>
 
@@ -21,16 +21,18 @@
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
               <circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/>
             </svg>
-            <input type="search" placeholder="Buscar por obra ou cidade" aria-label="Buscar obra" />
+            <input type="search" placeholder="Buscar por obra ou endereço" aria-label="Buscar obra" />
           </label>
         </div>
 
+        <% if (obras.length === 0) { %>
+        <p class="texto-vazio">Nenhuma obra cadastrada ainda. Clique em "+ Nova obra" pra começar.</p>
+        <% } else { %>
         <div class="tabela-wrap">
           <table class="tabela">
             <thead>
               <tr>
                 <th>Obra</th>
-                <th>Etapa atual</th>
                 <th>Progresso</th>
                 <th>Prazo</th>
                 <th>Status</th>
@@ -40,29 +42,45 @@
               <% obras.forEach((obra) => { %>
               <tr>
                 <td class="tabela-celula-principal">
-                  <strong><%= obra.nome %></strong>
-                  <span><%= obra.cidade %></span>
+                  <a href="/obras/<%= obra.id %>" class="link-celula">
+                    <strong><%= obra.nome %></strong>
+                    <span><%= [obra.cidade, obra.estado].filter(Boolean).join(', ') || obra.endereco || 'Sem localização cadastrada' %></span>
+                  </a>
                 </td>
-                <td><%= obra.etapaAtual %></td>
                 <td>
                   <span class="barra-progresso">
                     <span class="barra-progresso-preenchimento" style="width: <%= obra.progresso %>%"></span>
                   </span>
                   <span class="mono"><%= obra.progresso %>%</span>
                 </td>
-                <td class="mono"><%= obra.prazo ? new Date(obra.prazo).toLocaleDateString('pt-BR') : 'Sem data' %></td>
-                <td>
+                <td class="mono"><%= obra.data_fim ? formatarDataBR(obra.data_fim) : 'Sem data' %></td>
+                <td class="celula-status">
                   <span class="etiqueta <%= statusLabel[obra.status].classe %>"><%= statusLabel[obra.status].texto %></span>
+                  <a href="/obras/<%= obra.id %>" class="botao botao-secundario botao-compacto">Editar</a>
                 </td>
               </tr>
               <% }) %>
             </tbody>
           </table>
         </div>
+        <% } %>
       </div>
     </main>
   </div>
 
+  <%- include('../partials/modal', {
+    id: 'modal-nova-obra',
+    titulo: 'Nova obra',
+    corpo: '../obras/_formulario-nova',
+    corpoDados: { modalErro, modalDados }
+  }) %>
+
   <script src="/js/abas-secundarias.js"></script>
+  <script src="/js/modal.js"></script>
+  <% if (modalErro) { %>
+  <script>
+    document.getElementById('modal-nova-obra').showModal();
+  </script>
+  <% } %>
 </body>
 </html>

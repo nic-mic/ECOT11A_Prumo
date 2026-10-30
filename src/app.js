@@ -5,8 +5,10 @@ const session = require('express-session');
 const authRoutes = require('./routes/authRoutes');
 const painelRoutes = require('./routes/painelRoutes');
 const usuarioRoutes = require('./routes/usuarioRoutes');
+const obraRoutes = require('./routes/obraRoutes');
 const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
+const { formatarDataBR } = require('./utils/data');
 
 const app = express();
 
@@ -29,6 +31,7 @@ app.use((req, res, next) => {
   res.locals.usuarioAtual = req.session.usuario || null;
   res.locals.perfilLabel = perfilLabel;
   res.locals.iniciais = iniciais;
+  res.locals.formatarDataBR = formatarDataBR;
   next();
 });
 
@@ -39,6 +42,7 @@ app.get('/health', (req, res) => {
 app.use('/', authRoutes);
 app.use('/', definicaoSenhaRoutes);
 app.use('/usuarios', usuarioRoutes);
+app.use('/obras', obraRoutes);
 app.use('/', painelRoutes);
 
 module.exports = app;

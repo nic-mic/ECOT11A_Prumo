@@ -1,0 +1,88 @@
+const ESTADO_REGEX = /^[A-Za-z]{2}$/;
+
+class ObraService {
+  constructor(obraRepository, etapaRepository) {
+    this.obraRepository = obraRepository;
+    this.etapaRepository = etapaRepository;
+  }
+
+  async listarTodas() {
+    return this.obraRepository.listarTodas();
+  }
+
+  async buscarPorId(id) {
+    return this.obraRepository.buscarPorId(id);
+  }
+
+  async criar({ nome, endereco, cidade, estado, anotacoes, dataInicio, dataFim }) {
+    const erro = this.validarDados({ nome, estado, dataInicio, dataFim });
+    if (erro) {
+      return { sucesso: false, motivo: erro };
+    }
+
+    // Toda obra nasce "planejada" — status muda depois, pela tela de detalhe.
+    const criada = await this.obraRepository.criar({
+      nome,
+      endereco,
+      cidade,
+      estado: estado ? estado.toUpperCase() : null,
+      anotacoes,
+      status: 'planejada',
+      dataInicio,
+      dataFim,
+    });
+    return { sucesso: true, obra: criada };
+  }
+
+  async atualizar(id, { nome, endereco, cidade, estado, anotacoes, status, dataInicio, dataFim }) {
+    const erro = this.validarDados({ nome, estado, dataInicio, dataFim });
+    if (erro) {
+      return { sucesso: false, motivo: erro };
+    }
+
+    // RN: uma obra só pode ser concluída se não houver etapas pendentes
+    // (nem "a fazer" nem "em andamento").
+    if (status === 'concluida') {
+      const etapas = await this.etapaRepository.listarPorObra(id);
+      const temPendente = etapas.some((etapa) => etapa.status !== 'concluida');
+
+      if (temPendente) {
+        return { sucesso: false, motivo: 'etapas_pendentes' };
+      }
+    }
+
+    const atualizada = await this.obraRepository.atualizar(id, {
+      nome,
+      endereco,
+      cidade,
+      estado: estado ? estado.toUpperCase() : null,
+      anotacoes,
+      status,
+      dataInicio,
+      dataFim,
+    });
+    if (!atualizada) {
+      return { sucesso: false, motivo: 'nao_encontrada' };
+    }
+
+    return { sucesso: true };
+  }
+
+  validarDados({ nome, estado, dataInicio, dataFim }) {
+    if (!nome) {
+      return 'nome_obrigatorio';
+    }
+
+    if (estado && !ESTADO_REGEX.test(estado)) {
+      return 'estado_invalido';
+    }
+
+    if (dataInicio && dataFim && new Date(dataFim) < new Date(dataInicio)) {
+      return 'prazo_invalido';
+    }
+
+    return null;
+  }
+}
+
+module.exports = ObraService;

@@ -1,0 +1,49 @@
+<% if (modalErro) { %>
+<div class="alerta alerta-erro" role="alert"><span><%= modalErro %></span></div>
+<% } %>
+
+<form method="POST" action="/obras" novalidate>
+  <div class="campo">
+    <label for="nova-obra-nome">Nome da obra</label>
+    <input type="text" id="nova-obra-nome" name="nome" value="<%= modalDados.nome || '' %>" required />
+  </div>
+
+  <div class="campo">
+    <label for="nova-obra-endereco">Endereço</label>
+    <input type="text" id="nova-obra-endereco" name="endereco" value="<%= modalDados.endereco || '' %>" />
+  </div>
+
+  <div class="linha-campos">
+    <div class="campo">
+      <label for="nova-obra-cidade">Cidade</label>
+      <input type="text" id="nova-obra-cidade" name="cidade" value="<%= modalDados.cidade || '' %>" />
+    </div>
+
+    <div class="campo campo-estado">
+      <label for="nova-obra-estado">UF</label>
+      <input type="text" id="nova-obra-estado" name="estado" value="<%= modalDados.estado || '' %>" maxlength="2" placeholder="SP" />
+    </div>
+  </div>
+
+  <div class="linha-campos">
+    <div class="campo">
+      <label for="nova-obra-inicio">Início previsto</label>
+      <input type="date" id="nova-obra-inicio" name="dataInicio" value="<%= modalDados.dataInicio || '' %>" />
+    </div>
+
+    <div class="campo">
+      <label for="nova-obra-fim">Prazo final</label>
+      <input type="date" id="nova-obra-fim" name="dataFim" value="<%= modalDados.dataFim || '' %>" />
+    </div>
+  </div>
+
+  <div class="campo">
+    <label for="nova-obra-anotacoes">Anotações</label>
+    <textarea id="nova-obra-anotacoes" name="anotacoes" rows="3"><%= modalDados.anotacoes || '' %></textarea>
+  </div>
+
+  <div class="campo-acoes">
+    <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
+    <button type="submit" class="botao botao-primario">Criar obra</button>
+  </div>
+</form>

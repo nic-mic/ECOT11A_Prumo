@@ -21,7 +21,10 @@ CREATE TABLE IF NOT EXISTS obras (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(160) NOT NULL,
     endereco VARCHAR(255),
-    status VARCHAR(20) NOT NULL DEFAULT 'planejada' CHECK (status IN ('planejada', 'andamento', 'concluida')),
+    cidade VARCHAR(100),
+    estado CHAR(2),
+    anotacoes TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'planejada' CHECK (status IN ('planejada', 'andamento', 'atrasada', 'concluida')),
     data_inicio DATE,
     data_fim DATE,
     criado_em TIMESTAMP NOT NULL DEFAULT now()
@@ -32,6 +35,9 @@ CREATE TABLE IF NOT EXISTS etapas (
     obra_id INTEGER NOT NULL REFERENCES obras(id) ON DELETE CASCADE,
     nome VARCHAR(160) NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'andamento', 'concluida')),
+    -- Peso da etapa no progresso total da obra (ver utils/obraStatus.js).
+    percentual INTEGER NOT NULL DEFAULT 0 CHECK (percentual BETWEEN 0 AND 100),
+    responsavel_id INTEGER REFERENCES usuarios(id),
     criado_em TIMESTAMP NOT NULL DEFAULT now()
 );
 

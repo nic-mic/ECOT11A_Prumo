@@ -1,18 +1,145 @@
-const { obras } = require('../mocks/dadosMocados');
-const { STATUS_LABEL } = require('../utils/obraStatus');
+const obraRepository = require('../repositories/obraRepository');
+const etapaRepository = require('../repositories/etapaRepository');
+const usuarioRepository = require('../repositories/usuarioRepository');
+const ObraService = require('../services/obraService');
+const EtapaService = require('../services/etapaService');
+const { STATUS_LABEL, calcularProgresso } = require('../utils/obraStatus');
 
-function getObras(req, res) {
-  res.render('obras/index', {
+const obraService = new ObraService(obraRepository, etapaRepository);
+const etapaService = new EtapaService(etapaRepository, obraRepository);
+
+const MENSAGEM_POR_MOTIVO = {
+  nome_obrigatorio: 'Informe o nome da obra.',
+  estado_invalido: 'Estado deve ser a sigla com 2 letras (ex: SP).',
+  prazo_invalido: 'O prazo final não pode ser antes do início.',
+  percentual_invalido: 'O percentual da etapa deve ser um número inteiro entre 0 e 100.',
+  percentual_excede_total: 'A soma dos pesos das etapas dessa obra não pode passar de 100%.',
+  etapas_pendentes: 'Essa obra ainda tem etapas pendentes — não dá pra concluir.',
+  obra_nao_encontrada: 'Obra não encontrada.',
+  obra_concluida: 'Essa obra já foi concluída — não recebe novas etapas.',
+  nao_encontrada: 'Obra não encontrada.',
+};
+
+function calcularTotais(obras) {
+  return {
+    todas: obras.length,
+    andamento: obras.filter((o) => o.status === 'andamento').length,
+    planejadas: obras.filter((o) => o.status === 'planejada').length,
+    atrasadas: obras.filter((o) => o.status === 'atrasada').length,
+  };
+}
+
+async function renderLista(req, res, { status = 200, modalErro = null, modalDados = {} } = {}) {
+  const obras = await obraService.listarTodas();
+
+  res.status(status).render('obras/index', {
     paginaAtiva: 'obras',
     obras,
     statusLabel: STATUS_LABEL,
-    totais: {
-      todas: obras.length,
-      andamento: obras.filter((o) => ['andamento', 'atencao', 'atrasada'].includes(o.status)).length,
-      planejadas: obras.filter((o) => o.status === 'planejada').length,
-      atrasadas: obras.filter((o) => o.status === 'atrasada').length,
-    },
+    totais: calcularTotais(obras),
+    modalErro,
+    modalDados,
   });
 }
 
-module.exports = { getObras };
+async function getObras(req, res) {
+  renderLista(req, res);
+}
+
+async function postCriar(req, res) {
+  const { nome, endereco, cidade, estado, anotacoes, dataInicio, dataFim } = req.body;
+  const dados = { nome, endereco, cidade, estado, anotacoes, dataInicio, dataFim };
+
+  const resultado = await obraService.criar({ nome, endereco, cidade, estado, anotacoes, dataInicio, dataFim });
+
+  if (!resultado.sucesso) {
+    const erro = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível criar a obra.';
+    return renderLista(req, res, { status: 400, modalErro: erro, modalDados: dados });
+  }
+
+  res.redirect(`/obras/${resultado.obra.id}`);
+}
+
+async function getDetalhe(req, res) {
+  const id = Number(req.params.id);
+  const obra = await obraService.buscarPorId(id);
+
+  if (!obra) {
+    return res.status(404).send('Obra não encontrada.');
+  }
+
+  const etapas = await etapaService.listarPorObra(id);
+  const usuarios = await usuarioRepository.listarTodos();
+
+  res.render('obras/detalhe', {
+    paginaAtiva: 'obras',
+    obra,
+    progresso: calcularProgresso(etapas),
+    etapas,
+    responsaveisDisponiveis: usuarios.filter((u) => u.ativo),
+    statusLabel: STATUS_LABEL,
+    erro: req.query.erro || null,
+    erroEtapa: req.query.erroEtapa || null,
+  });
+}
+
+async function postAtualizar(req, res) {
+  const id = Number(req.params.id);
+  const { nome, endereco, cidade, estado, anotacoes, status, dataInicio, dataFim } = req.body;
+
+  const resultado = await obraService.atualizar(id, { nome, endereco, cidade, estado, anotacoes, status, dataInicio, dataFim });
+
+  if (!resultado.sucesso) {
+    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível salvar as alterações.';
+    return res.redirect(`/obras/${id}?erro=${encodeURIComponent(mensagem)}`);
+  }
+
+  res.redirect(`/obras/${id}`);
+}
+
+async function postCriarEtapa(req, res) {
+  const obraId = Number(req.params.id);
+  const { nome, responsavelId, percentual } = req.body;
+
+  const resultado = await etapaService.criar({
+    obraId,
+    nome,
+    responsavelId: responsavelId ? Number(responsavelId) : null,
+    percentual: percentual === '' ? 0 : Number(percentual),
+  });
+
+  if (!resultado.sucesso) {
+    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível adicionar a etapa.';
+    return res.redirect(`/obras/${obraId}?erroEtapa=${encodeURIComponent(mensagem)}`);
+  }
+
+  res.redirect(`/obras/${obraId}`);
+}
+
+async function postAtualizarEtapaStatus(req, res) {
+  const { id: obraId, etapaId } = req.params;
+  const { status } = req.body;
+
+  await etapaService.atualizarStatus(Number(etapaId), status, Number(obraId));
+
+  res.redirect(`/obras/${obraId}`);
+}
+
+async function postAtualizarEtapaResponsavel(req, res) {
+  const { id: obraId, etapaId } = req.params;
+  const { responsavelId } = req.body;
+
+  await etapaService.atualizarResponsavel(Number(etapaId), responsavelId ? Number(responsavelId) : null);
+
+  res.redirect(`/obras/${obraId}`);
+}
+
+module.exports = {
+  getObras,
+  postCriar,
+  getDetalhe,
+  postAtualizar,
+  postCriarEtapa,
+  postAtualizarEtapaStatus,
+  postAtualizarEtapaResponsavel,
+};

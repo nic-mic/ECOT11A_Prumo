@@ -6,7 +6,7 @@
 
 const obras = [
   { id: 1, nome: 'Residencial Aurora', cidade: 'Taubaté, SP', etapaAtual: 'Estrutura', progresso: 62, prazo: '2026-12-18', status: 'andamento' },
-  { id: 2, nome: 'Galpão Logístico Vale', cidade: 'Pindamonhangaba, SP', etapaAtual: 'Fundação', progresso: 35, prazo: '2027-02-05', status: 'atencao' },
+  { id: 2, nome: 'Galpão Logístico Vale', cidade: 'Pindamonhangaba, SP', etapaAtual: 'Fundação', progresso: 35, prazo: '2027-02-05', status: 'andamento' },
   { id: 3, nome: 'Ponte Rio Verde', cidade: 'Jacareí, SP', etapaAtual: 'Alvenaria', progresso: 48, prazo: '2026-11-30', status: 'atrasada' },
   { id: 4, nome: 'Clínica Santa Luz', cidade: 'São José dos Campos, SP', etapaAtual: 'Acabamento', progresso: 88, prazo: '2026-11-20', status: 'andamento' },
   { id: 5, nome: 'Condomínio Bela Vista', cidade: 'Guaratinguetá, SP', etapaAtual: 'Terraplenagem', progresso: 12, prazo: '2027-05-14', status: 'andamento' },

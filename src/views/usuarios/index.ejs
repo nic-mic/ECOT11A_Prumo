@@ -91,42 +91,12 @@
     </main>
   </div>
 
-  <dialog id="modal-novo-usuario" class="modal">
-    <div class="modal-cabecalho">
-      <h2>Novo usuário</h2>
-      <button type="button" class="modal-fechar" data-fecha-modal aria-label="Fechar">×</button>
-    </div>
-
-    <% if (modalErro) { %>
-    <div class="alerta alerta-erro" role="alert"><span><%= modalErro %></span></div>
-    <% } %>
-
-    <form method="POST" action="/usuarios" novalidate>
-      <div class="campo">
-        <label for="novo-nome">Nome completo</label>
-        <input type="text" id="novo-nome" name="nome" value="<%= modalDados.nome || '' %>" required autocomplete="name" />
-      </div>
-
-      <div class="campo">
-        <label for="novo-email">E-mail</label>
-        <input type="email" id="novo-email" name="email" value="<%= modalDados.email || '' %>" required autocomplete="email" />
-      </div>
-
-      <div class="campo">
-        <label for="novo-perfil">Perfil</label>
-        <select id="novo-perfil" name="perfil">
-          <% perfis.forEach((p) => { %>
-          <option value="<%= p.valor %>" <%= modalDados.perfil === p.valor ? 'selected' : '' %>><%= p.rotulo %></option>
-          <% }) %>
-        </select>
-      </div>
-
-      <div class="campo-acoes">
-        <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
-        <button type="submit" class="botao botao-primario">Criar usuário</button>
-      </div>
-    </form>
-  </dialog>
+  <%- include('../partials/modal', {
+    id: 'modal-novo-usuario',
+    titulo: 'Novo usuário',
+    corpo: '../usuarios/_formulario-novo',
+    corpoDados: { modalErro, modalDados, perfis }
+  }) %>
 
   <script src="/js/abas-secundarias.js"></script>
   <script src="/js/modal.js"></script>

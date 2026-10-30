@@ -110,6 +110,12 @@ button {
   color: var(--text-muted);
 }
 
+.campo-ajuda {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 .campo input,
 .campo select {
   height: 40px;
@@ -119,6 +125,33 @@ button {
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
+}
+
+.campo textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+
+/* Campos lado a lado (ex: cidade + UF, início + prazo) */
+.linha-campos {
+  display: flex;
+  gap: 12px;
+}
+
+.linha-campos .campo {
+  flex: 1;
+  margin-top: 12px;
+}
+
+.campo-estado {
+  max-width: 80px;
+  flex: 0 0 auto;
 }
 
 /* Evita que o autofill do navegador (e-mail/senha salvos) pinte o campo com
@@ -147,6 +180,32 @@ button {
 
 .card-formulario {
   max-width: 480px;
+}
+
+/* <select> de status direto numa linha de tabela (ex: status da etapa) */
+.campo-select-linha {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.form-etapa {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.campo-etapa {
+  flex: 1;
+  margin-top: 0;
 }
 
 .campo-erro input {
@@ -622,6 +681,18 @@ dialog.modal::backdrop {
   font-size: 28px;
 }
 
+.link-voltar {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  margin-bottom: 4px;
+}
+
+.link-voltar:hover {
+  color: var(--primary);
+}
+
 /* KPIs */
 .kpi-grid {
   display: grid;
@@ -777,6 +848,24 @@ dialog.modal::backdrop {
   display: block;
   height: 100%;
   background: var(--primary);
+}
+
+.progresso-obra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.celula-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.progresso-obra .barra-progresso {
+  max-width: 240px;
 }
 
 /* Etiquetas de status (ícone + texto, nunca só cor) */
@@ -951,6 +1040,18 @@ dialog.modal::backdrop {
   height: 32px;
   padding: 0 12px;
   font-size: 13px;
+}
+
+.link-celula {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.texto-vazio {
+  color: var(--text-muted);
+  padding: 24px 0;
+  text-align: center;
 }
 
 .celula-usuario {

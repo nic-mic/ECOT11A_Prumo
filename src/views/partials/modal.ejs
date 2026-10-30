@@ -1,0 +1,12 @@
+<%# Molde genérico de modal (<dialog> nativo — overlay escuro e Esc de graça).
+    Quem chama passa: id, titulo, corpo (caminho do partial com o conteúdo
+    de dentro, relativo a esta pasta — ex: '../usuarios/_formulario-novo')
+    e opcionalmente corpoDados (variáveis que esse partial espera). %>
+<dialog id="<%= id %>" class="modal">
+  <div class="modal-cabecalho">
+    <h2><%= titulo %></h2>
+    <button type="button" class="modal-fechar" data-fecha-modal aria-label="Fechar">×</button>
+  </div>
+
+  <%- include(corpo, typeof corpoDados !== 'undefined' ? corpoDados : {}) %>
+</dialog>
