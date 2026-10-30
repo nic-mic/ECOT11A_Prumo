@@ -1,0 +1,7 @@
+<div class="cabecalho-pagina">
+  <h1><%= titulo %></h1>
+
+  <% if (typeof acaoTexto !== 'undefined' && acaoTexto) { %>
+  <a href="<%= acaoHref || '#' %>" class="botao botao-primario"><%= acaoTexto %></a>
+  <% } %>
+</div>

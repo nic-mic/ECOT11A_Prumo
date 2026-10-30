@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: 'Usuários' }) %>
+<body>
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <main class="app-conteudo">
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Usuários', acaoTexto: '+ Novo usuário', acaoHref: '#' }) %>
+
+      <div class="card">
+        <div class="barra-ferramentas">
+          <div class="abas abas-barra-ferramentas" role="tablist">
+            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todos <span class="aba-contagem"><%= totais.todos %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Administradores <span class="aba-contagem"><%= totais.administradores %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Almoxarifes <span class="aba-contagem"><%= totais.almoxarifes %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Trabalhadores <span class="aba-contagem"><%= totais.trabalhadores %></span></button>
+          </div>
+
+          <label class="campo-busca">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/>
+            </svg>
+            <input type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuário" />
+          </label>
+        </div>
+
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Usuário</th>
+                <th>Perfil</th>
+                <th>Último acesso</th>
+                <th>Situação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% usuarios.forEach((usuario) => { %>
+              <tr>
+                <td class="tabela-celula-principal">
+                  <div class="celula-usuario">
+                    <span class="avatar"><%= iniciais(usuario.nome) %></span>
+                    <div>
+                      <strong><%= usuario.nome %></strong>
+                      <span><%= usuario.email %></span>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="etiqueta etiqueta-neutra"><%= perfilLabel(usuario.perfil) %></span></td>
+                <td class="mono"><%= usuario.ultimoAcesso %></td>
+                <td>
+                  <span class="etiqueta <%= situacaoLabel[usuario.situacao].classe %>"><%= situacaoLabel[usuario.situacao].texto %></span>
+                </td>
+                <td>
+                  <button type="button" class="botao botao-secundario botao-compacto">Editar</button>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/abas-secundarias.js"></script>
+</body>
+</html>

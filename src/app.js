@@ -3,7 +3,8 @@ const express = require('express');
 const session = require('express-session');
 
 const authRoutes = require('./routes/authRoutes');
-const requireAuth = require('./middlewares/requireAuth');
+const painelRoutes = require('./routes/painelRoutes');
+const { perfilLabel, iniciais } = require('./utils/perfil');
 
 const app = express();
 
@@ -21,15 +22,19 @@ app.use(
   })
 );
 
+// Disponível em toda view autenticada, sem precisar passar em cada render().
+app.use((req, res, next) => {
+  res.locals.usuarioAtual = req.session.usuario || null;
+  res.locals.perfilLabel = perfilLabel;
+  res.locals.iniciais = iniciais;
+  next();
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
 app.use('/', authRoutes);
-
-// Dashboard ainda não foi construído: placeholder só pra validar o login.
-app.get('/', requireAuth, (req, res) => {
-  res.send(`Logado como ${req.session.usuario.nome} (${req.session.usuario.perfil}). Dashboard em construção.`);
-});
+app.use('/', painelRoutes);
 
 module.exports = app;
