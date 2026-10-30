@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 96" role="img" aria-label="Prumo">
+  <title>Prumo</title>
+  <!-- Símbolo: fio de prumo em vista técnica (cotas, eixo, ângulo reto, hachura de solo) -->
+  <g fill="none" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- moldura de prancha + cantos reforçados -->
+    <rect x="6" y="6" width="84" height="84" stroke-width="1" opacity="0.4"/>
+    <path d="M6 16V6H16M80 6H90V16M6 80V90H16M80 90H90V80" stroke-width="3"/>
+    <!-- régua: marcas no topo e na lateral direita -->
+    <path d="M16 6V9M24 6V9M32 6V9M40 6V9M48 6V12M56 6V9M64 6V9M72 6V9M80 6V9" stroke-width="1" opacity="0.7"/>
+    <path d="M90 16H87M90 24H87M90 32H87M90 40H87M90 48H84M90 56H87M90 64H87M90 72H87M90 80H87" stroke-width="1" opacity="0.7"/>
+    <!-- eixo vertical (traço-ponto) acima e abaixo do prumo -->
+    <path d="M48 0V12M48 78V96" stroke-width="1" stroke-dasharray="5 2 1 2" opacity="0.6"/>
+    <!-- cota da altura (lado esquerdo) com terminadores em diagonal -->
+    <path d="M12 18H30M16 18V72M13 21L19 15M13 75L19 69" stroke-width="1.25"/>
+    <!-- olhal, fio e colar do prumo -->
+    <circle cx="48" cy="18" r="3" stroke-width="2"/>
+    <path d="M48 21V28" stroke-width="2"/>
+    <path d="M39 28H57V34H39Z" stroke-width="2"/>
+    <!-- solo: linha, hachura e símbolo de ângulo reto -->
+    <path d="M20 72H76" stroke-width="2"/>
+    <path d="M24 77L29 72M32 77L37 72M40 77L45 72M56 77L61 72M64 77L69 72M72 77L77 72" stroke-width="1" opacity="0.7"/>
+    <path d="M54 72V67H48" stroke-width="1"/>
+  </g>
+  <!-- corpo do prumo em facetas -->
+  <polygon points="40,34 48,34 48,72 40,46" fill="#FF7A1A"/>
+  <polygon points="48,34 56,34 56,46 48,72" fill="#D95A10"/>
+  <path d="M40 38H56M40 41H56" stroke="#0B1530" stroke-opacity="0.45" stroke-width="1"/>
+
+  <!-- Wordmark (igual ao anterior) -->
+  <g transform="translate(120 16)" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M0 46V18H18V33H0"/>
+    <path d="M30 46V18H48V33H30M39 33L48 46"/>
+    <path d="M60 18V46H78V18"/>
+    <path d="M90 46V18L101 34L112 18V46"/>
+    <path d="M124 18H142V46H124Z"/>
+  </g>
+</svg>
