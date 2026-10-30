@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgres://prumo:prumo@db:5432/prumo
+      - SESSION_SECRET=${SESSION_SECRET:-dev-secret-troque-em-producao}
+      - PORT=3000
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=prumo
+      - POSTGRES_PASSWORD=prumo
+      - POSTGRES_DB=prumo
+    ports:
+      - "5432:5432"
+    volumes:
+      - prumo_db_data:/var/lib/postgresql/data
+      - ./src/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prumo"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  prumo_db_data:
