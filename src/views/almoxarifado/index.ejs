@@ -6,12 +6,7 @@
     <%- include('../partials/sidebar') %>
 
     <main class="app-conteudo">
-      <%- include('../partials/cabecalho-pagina', {
-        titulo: 'Almoxarifado',
-        subtitulo: 'Materiais, quantidades e movimentações de estoque.',
-        acaoTexto: '+ Registrar movimentação',
-        acaoHref: '#'
-      }) %>
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Almoxarifado', acaoTexto: '+ Registrar movimentação', acaoHref: '#' }) %>
 
       <div class="kpi-grid">
         <div class="card">
@@ -35,9 +30,9 @@
       <div class="card">
         <div class="barra-ferramentas">
           <div class="abas abas-barra-ferramentas" role="tablist">
-            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todos <%= totais.cadastrados %></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Estoque baixo <%= totais.estoqueBaixo %></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Sem estoque <%= totais.semEstoque %></button>
+            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todos <span class="aba-contagem"><%= totais.cadastrados %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Estoque baixo <span class="aba-contagem"><%= totais.estoqueBaixo %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Sem estoque <span class="aba-contagem"><%= totais.semEstoque %></span></button>
           </div>
 
           <label class="campo-busca">

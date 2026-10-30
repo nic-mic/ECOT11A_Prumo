@@ -254,6 +254,10 @@ button {
 
 .aba {
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
   background: none;
   border: none;
   padding: 0 0 12px;
@@ -263,6 +267,16 @@ button {
   color: var(--text-muted);
   cursor: pointer;
   border-bottom: 2px solid transparent;
+}
+
+.aba-contagem {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.aba-ativa .aba-contagem {
+  color: var(--text);
 }
 
 .aba-ativa {
@@ -390,7 +404,6 @@ button {
 .sidebar-rodape {
   margin-top: auto;
   padding-top: 16px;
-  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -399,12 +412,33 @@ button {
 .sidebar-usuario {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   margin-top: 12px;
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: 2px;
   background: var(--surface-2);
+}
+
+/* O cartão do usuário é o acesso ao Perfil — só o botão de sair fica fora do link. */
+.sidebar-usuario-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+}
+
+.sidebar-usuario-link:hover .sidebar-usuario-info strong {
+  color: var(--accent);
+}
+
+.sidebar-usuario-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .avatar {
@@ -475,7 +509,7 @@ button {
 
 .cabecalho-pagina {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 28px;
@@ -483,19 +517,6 @@ button {
 
 .cabecalho-pagina h1 {
   font-size: 28px;
-}
-
-.cabecalho-linha {
-  width: 48px;
-  height: 3px;
-  background: var(--primary);
-  margin: 8px 0;
-}
-
-.cabecalho-subtitulo {
-  color: var(--text-muted);
-  font-size: 14px;
-  margin: 0;
 }
 
 /* KPIs */
@@ -506,7 +527,18 @@ button {
   margin-bottom: 24px;
 }
 
+/* Cards de KPI: altura já é igual via grid (stretch), mas o rótulo pode
+   quebrar em 1 ou 2 linhas dependendo do texto — isso desalinhava o número
+   e a nota entre os cards. Reserva o espaço do rótulo e ancora a nota embaixo. */
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .kpi-rotulo {
+  display: flex;
+  align-items: flex-end;
+  min-height: 30px;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;
   font-weight: 500;
@@ -530,7 +562,8 @@ button {
   gap: 4px;
   font-size: 13px;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .kpi-nota.atencao {
@@ -639,8 +672,8 @@ button {
 /* Barra de progresso */
 .barra-progresso {
   width: 100%;
-  max-width: 120px;
-  height: 6px;
+  max-width: 140px;
+  height: 8px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 2px;
@@ -650,6 +683,7 @@ button {
 }
 
 .barra-progresso-preenchimento {
+  display: block;
   height: 100%;
   background: var(--primary);
 }
@@ -755,43 +789,68 @@ button {
   font-family: 'IBM Plex Mono', monospace;
 }
 
-/* Mini gráfico de barras (SVG inline, sem lib) */
-.grafico-barras {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  height: 120px;
-  padding-top: 12px;
-}
-
-.grafico-barra-grupo {
+/* Mini gráfico de pizza (SVG inline, sem lib) */
+.grafico-pizza-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  flex: 1;
-  height: 100%;
-  justify-content: flex-end;
+  gap: 20px;
+  padding-top: 4px;
 }
 
-.grafico-barra {
+.grafico-pizza {
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+}
+
+.legenda-pizza {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   width: 100%;
-  background: var(--primary);
-  border-radius: 2px 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.grafico-barra-rotulo {
-  font-size: 11px;
+.legenda-pizza li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.legenda-marcador {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legenda-texto {
+  flex: 1;
   color: var(--text-muted);
-  font-family: 'IBM Plex Mono', monospace;
-  text-align: center;
+}
+
+.legenda-valor {
+  color: var(--text);
+  font-weight: 500;
 }
 
 /* Abas dentro de uma barra de ferramentas (Obras, Almoxarifado, Usuários):
-   sem o sublinhado de baixo, já que a barra não é a borda da seção. */
+   sem o sublinhado de baixo (a barra não é a borda da seção) e cada aba do
+   tamanho do próprio texto — com flex:1 os rótulos mais longos quebravam
+   linha e o número ficava embaixo do nome, enquanto os curtos ficavam numa
+   linha só. */
 .abas-barra-ferramentas {
   border-bottom: none;
   margin-bottom: 0;
+  gap: 28px;
+}
+
+.abas-barra-ferramentas .aba {
+  flex: 0 0 auto;
 }
 
 /* Botão compacto (DESIGN.md: 40px padrão, 32px compacto) — ações em linha de tabela */
@@ -811,8 +870,4 @@ button {
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-
-.grafico-barra-valor {
-  font-size: 12px;
 }

@@ -1,5 +1,6 @@
 const { obras, materiais, statusMaterial, usuariosMock } = require('../mocks/dadosMocados');
 const { STATUS_LABEL } = require('../utils/obraStatus');
+const { construirFatiasPizza } = require('../utils/graficoPizza');
 
 function getDashboard(req, res) {
   const obrasEmAndamento = obras.filter((obra) => obra.status !== 'planejada');
@@ -10,9 +11,10 @@ function getDashboard(req, res) {
   const contagemPorStatus = Object.keys(STATUS_LABEL).map((status) => ({
     status,
     rotulo: STATUS_LABEL[status].texto,
+    cor: STATUS_LABEL[status].cor,
     quantidade: obras.filter((obra) => obra.status === status).length,
   }));
-  const maiorContagem = Math.max(...contagemPorStatus.map((c) => c.quantidade), 1);
+  const fatiasPizzaObras = construirFatiasPizza(contagemPorStatus);
 
   res.render('dashboard/index', {
     paginaAtiva: 'dashboard',
@@ -27,7 +29,7 @@ function getDashboard(req, res) {
     obras: obrasEmAndamento.slice(0, 5),
     materiaisComAlerta: materiaisComAlerta.slice(0, 4),
     contagemPorStatus,
-    maiorContagem,
+    fatiasPizzaObras,
     statusLabel: STATUS_LABEL,
   });
 }

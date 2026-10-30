@@ -6,20 +6,15 @@
     <%- include('../partials/sidebar') %>
 
     <main class="app-conteudo">
-      <%- include('../partials/cabecalho-pagina', {
-        titulo: 'Usuários',
-        subtitulo: 'Funcionários com acesso ao Prumo e o que cada perfil pode ver.',
-        acaoTexto: '+ Novo usuário',
-        acaoHref: '#'
-      }) %>
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Usuários', acaoTexto: '+ Novo usuário', acaoHref: '#' }) %>
 
       <div class="card">
         <div class="barra-ferramentas">
           <div class="abas abas-barra-ferramentas" role="tablist">
-            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todos <%= totais.todos %></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Administradores <%= totais.administradores %></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Almoxarifes <%= totais.almoxarifes %></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Trabalhadores <%= totais.trabalhadores %></button>
+            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todos <span class="aba-contagem"><%= totais.todos %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Administradores <span class="aba-contagem"><%= totais.administradores %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Almoxarifes <span class="aba-contagem"><%= totais.almoxarifes %></span></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Trabalhadores <span class="aba-contagem"><%= totais.trabalhadores %></span></button>
           </div>
 
           <label class="campo-busca">

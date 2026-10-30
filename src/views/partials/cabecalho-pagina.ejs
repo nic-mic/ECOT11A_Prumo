@@ -1,11 +1,5 @@
 <div class="cabecalho-pagina">
-  <div>
-    <h1><%= titulo %></h1>
-    <div class="cabecalho-linha" aria-hidden="true"></div>
-    <% if (typeof subtitulo !== 'undefined' && subtitulo) { %>
-    <p class="cabecalho-subtitulo"><%= subtitulo %></p>
-    <% } %>
-  </div>
+  <h1><%= titulo %></h1>
 
   <% if (typeof acaoTexto !== 'undefined' && acaoTexto) { %>
   <a href="<%= acaoHref || '#' %>" class="botao botao-primario"><%= acaoTexto %></a>
