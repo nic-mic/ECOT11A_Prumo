@@ -49,7 +49,7 @@
                 <tr>
                   <td class="tabela-celula-principal">
                     <strong><%= obra.nome %></strong>
-                    <span><%= obra.cidade %></span>
+                    <span><%= [obra.cidade, obra.estado].filter(Boolean).join(', ') || obra.endereco || 'Sem localização cadastrada' %></span>
                   </td>
                   <td>
                     <span class="barra-progresso">
@@ -57,7 +57,7 @@
                     </span>
                     <span class="mono"><%= obra.progresso %>%</span>
                   </td>
-                  <td class="mono"><%= obra.prazo ? new Date(obra.prazo).toLocaleDateString('pt-BR') : 'Sem data' %></td>
+                  <td class="mono"><%= obra.data_fim ? formatarDataBR(obra.data_fim) : 'Sem data' %></td>
                   <td>
                     <span class="etiqueta <%= statusLabel[obra.status].classe %>"><%= statusLabel[obra.status].texto %></span>
                   </td>
@@ -103,7 +103,7 @@
               <div class="item-estoque-critico">
                 <div>
                   <strong><%= material.nome %></strong>
-                  <span class="quantidade"><%= material.quantidade %> de <%= material.quantidadeMinima %> <%= material.unidade %></span>
+                  <span class="quantidade"><%= material.quantidade %> de <%= material.quantidade_minima %> <%= material.unidade %></span>
                 </div>
                 <span class="etiqueta <%= material.status === 'sem-estoque' ? 'etiqueta-erro' : 'etiqueta-atencao' %>">
                   <%= material.status === 'sem-estoque' ? 'Sem estoque' : 'Estoque baixo' %>
