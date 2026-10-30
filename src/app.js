@@ -4,6 +4,8 @@ const session = require('express-session');
 
 const authRoutes = require('./routes/authRoutes');
 const painelRoutes = require('./routes/painelRoutes');
+const usuarioRoutes = require('./routes/usuarioRoutes');
+const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
 
 const app = express();
@@ -35,6 +37,8 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/', authRoutes);
+app.use('/', definicaoSenhaRoutes);
+app.use('/usuarios', usuarioRoutes);
 app.use('/', painelRoutes);
 
 module.exports = app;

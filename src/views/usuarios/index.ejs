@@ -6,7 +6,24 @@
     <%- include('../partials/sidebar') %>
 
     <main class="app-conteudo">
-      <%- include('../partials/cabecalho-pagina', { titulo: 'Usuários', acaoTexto: '+ Novo usuário', acaoHref: '#' }) %>
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Usuários', acaoTexto: '+ Novo usuário', acaoModalAlvo: 'modal-novo-usuario' }) %>
+
+      <% if (erro) { %>
+      <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
+      <% } %>
+
+      <% if (sucesso) { %>
+      <div class="alerta alerta-sucesso" role="status">
+        <div class="alerta-corpo">
+          <strong>Usuário "<%= sucesso.nome %>" criado.</strong>
+          <p>Envie este link pra ele definir a própria senha (expira em 48h):</p>
+          <div class="link-ativacao">
+            <input type="text" id="campo-link-ativacao" value="<%= sucesso.link %>" readonly />
+            <button type="button" class="botao botao-secundario botao-compacto" data-copiar="campo-link-ativacao">Copiar</button>
+          </div>
+        </div>
+      </div>
+      <% } %>
 
       <div class="card">
         <div class="barra-ferramentas">
@@ -49,12 +66,21 @@
                   </div>
                 </td>
                 <td><span class="etiqueta etiqueta-neutra"><%= perfilLabel(usuario.perfil) %></span></td>
-                <td class="mono"><%= usuario.ultimoAcesso %></td>
+                <td class="mono"><%= usuario.ultimo_login ? new Date(usuario.ultimo_login).toLocaleString('pt-BR') : 'Nunca' %></td>
                 <td>
-                  <span class="etiqueta <%= situacaoLabel[usuario.situacao].classe %>"><%= situacaoLabel[usuario.situacao].texto %></span>
+                  <% const situacao = situacaoLabel[usuario.ativo ? 'ativo' : 'inativo']; %>
+                  <span class="etiqueta <%= situacao.classe %>"><%= situacao.texto %></span>
                 </td>
                 <td>
-                  <button type="button" class="botao botao-secundario botao-compacto">Editar</button>
+                  <div class="tabela-acoes">
+                    <a href="/usuarios/<%= usuario.id %>/editar" class="botao botao-secundario botao-compacto">Editar</a>
+                    <form method="POST" action="/usuarios/<%= usuario.id %>/situacao">
+                      <input type="hidden" name="ativo" value="<%= usuario.ativo ? 'false' : 'true' %>" />
+                      <button type="submit" class="botao botao-secundario botao-compacto">
+                        <%= usuario.ativo ? 'Desativar' : 'Ativar' %>
+                      </button>
+                    </form>
+                  </div>
                 </td>
               </tr>
               <% }) %>
@@ -65,6 +91,49 @@
     </main>
   </div>
 
+  <dialog id="modal-novo-usuario" class="modal">
+    <div class="modal-cabecalho">
+      <h2>Novo usuário</h2>
+      <button type="button" class="modal-fechar" data-fecha-modal aria-label="Fechar">×</button>
+    </div>
+
+    <% if (modalErro) { %>
+    <div class="alerta alerta-erro" role="alert"><span><%= modalErro %></span></div>
+    <% } %>
+
+    <form method="POST" action="/usuarios" novalidate>
+      <div class="campo">
+        <label for="novo-nome">Nome completo</label>
+        <input type="text" id="novo-nome" name="nome" value="<%= modalDados.nome || '' %>" required autocomplete="name" />
+      </div>
+
+      <div class="campo">
+        <label for="novo-email">E-mail</label>
+        <input type="email" id="novo-email" name="email" value="<%= modalDados.email || '' %>" required autocomplete="email" />
+      </div>
+
+      <div class="campo">
+        <label for="novo-perfil">Perfil</label>
+        <select id="novo-perfil" name="perfil">
+          <% perfis.forEach((p) => { %>
+          <option value="<%= p.valor %>" <%= modalDados.perfil === p.valor ? 'selected' : '' %>><%= p.rotulo %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="campo-acoes">
+        <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
+        <button type="submit" class="botao botao-primario">Criar usuário</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/js/abas-secundarias.js"></script>
+  <script src="/js/modal.js"></script>
+  <% if (modalErro) { %>
+  <script>
+    document.getElementById('modal-novo-usuario').showModal();
+  </script>
+  <% } %>
 </body>
 </html>

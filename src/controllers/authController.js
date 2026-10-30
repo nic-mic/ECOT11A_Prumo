@@ -1,9 +1,15 @@
 const AuthService = require('../services/authService');
 const usuarioRepository = require('../repositories/usuarioRepository');
+const { validarDadosDeConta } = require('../utils/validacaoUsuario');
 
 const authService = new AuthService(usuarioRepository);
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MENSAGEM_POR_MOTIVO = {
+  bloqueado: 'Muitas tentativas incorretas. Tente novamente em alguns minutos.',
+  inativo: 'Esta conta foi desativada. Fale com um administrador.',
+  senha_nao_definida: 'Essa conta ainda não tem senha definida. Use o link de ativação enviado pelo administrador.',
+  credenciais_invalidas: 'Usuário ou senha inválidos.',
+};
 
 function renderAcesso(res, { modo = 'entrar', erro = null, cadastro = {}, status = 200 } = {}) {
   res.status(status).render('auth/login', { modo, erro, cadastro });
@@ -22,10 +28,7 @@ async function postLogin(req, res) {
   const resultado = await authService.autenticar(email, senha);
 
   if (!resultado.sucesso) {
-    const mensagem =
-      resultado.motivo === 'bloqueado'
-        ? 'Muitas tentativas incorretas. Tente novamente em alguns minutos.'
-        : 'Usuário ou senha inválidos.';
+    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || MENSAGEM_POR_MOTIVO.credenciais_invalidas;
     return renderAcesso(res, { modo: 'entrar', erro: mensagem, status: 401 });
   }
 
@@ -37,25 +40,9 @@ async function postCadastro(req, res) {
   const { nome, email, senha, confirmarSenha } = req.body;
   const cadastro = { nome, email };
 
-  if (!nome || !email || !senha || !confirmarSenha) {
-    return renderAcesso(res, { modo: 'cadastro', erro: 'Preencha todos os campos.', cadastro, status: 400 });
-  }
-
-  if (!EMAIL_REGEX.test(email)) {
-    return renderAcesso(res, { modo: 'cadastro', erro: 'Informe um e-mail válido.', cadastro, status: 400 });
-  }
-
-  if (senha !== confirmarSenha) {
-    return renderAcesso(res, { modo: 'cadastro', erro: 'As senhas não coincidem.', cadastro, status: 400 });
-  }
-
-  if (senha.length < 8) {
-    return renderAcesso(res, {
-      modo: 'cadastro',
-      erro: 'A senha deve ter pelo menos 8 caracteres.',
-      cadastro,
-      status: 400,
-    });
+  const erroValidacao = validarDadosDeConta({ nome, email, senha, confirmarSenha });
+  if (erroValidacao) {
+    return renderAcesso(res, { modo: 'cadastro', erro: erroValidacao, cadastro, status: 400 });
   }
 
   const resultado = await authService.registrar({ nome, email, senha });

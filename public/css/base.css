@@ -110,13 +110,15 @@ button {
   color: var(--text-muted);
 }
 
-.campo input {
+.campo input,
+.campo select {
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 2px;
   background: var(--bg);
   color: var(--text);
+  font-family: inherit;
 }
 
 /* Evita que o autofill do navegador (e-mail/senha salvos) pinte o campo com
@@ -131,9 +133,20 @@ button {
   transition: background-color 5000s ease-in-out 0s;
 }
 
-.campo input:focus-visible {
+.campo input:focus-visible,
+.campo select:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--accent);
+}
+
+.campo-acoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.card-formulario {
+  max-width: 480px;
 }
 
 .campo-erro input {
@@ -161,6 +174,90 @@ button {
   border-color: var(--danger);
   background: var(--surface-2);
   color: var(--text);
+}
+
+.alerta-sucesso {
+  border-color: var(--success);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.alerta-corpo {
+  flex: 1;
+}
+
+.alerta-corpo p {
+  margin: 4px 0 0;
+}
+
+.link-ativacao {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.link-ativacao input {
+  flex: 1;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+/* Modal (DESIGN.md: reto, borda 1px, overlay escuro, fecha com Esc —
+   <dialog> nativo já dá o Esc e o ::backdrop de graça). */
+dialog.modal {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 24px;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+}
+
+dialog.modal::backdrop {
+  background: rgba(11, 21, 48, 0.6);
+}
+
+.modal-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.modal-cabecalho h2 {
+  font-size: 18px;
+}
+
+.modal-fechar {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-fechar:hover {
+  color: var(--text);
+}
+
+.modal-descricao {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 16px;
 }
 
 /* Card genérico (reutilizado em telas futuras: KPIs, listas) */

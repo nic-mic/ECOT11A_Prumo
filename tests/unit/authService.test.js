@@ -12,9 +12,10 @@ function criarRepositorioFalso(usuarioInicial) {
       usuario.tentativas_falhas = tentativas;
       usuario.bloqueado_until = bloqueadoUntil;
     },
-    async resetarTentativas() {
+    async registrarLoginBemSucedido() {
       usuario.tentativas_falhas = 0;
       usuario.bloqueado_until = null;
+      usuario.ultimo_login = new Date();
     },
     estadoAtual: () => usuario,
   };
@@ -27,7 +28,7 @@ describe('AuthService.autenticar', () => {
     senhaHash = await bcrypt.hash('senha-correta', 10);
   });
 
-  function novoRepositorio() {
+  function novoRepositorio(overrides = {}) {
     return criarRepositorioFalso({
       id: 1,
       email: 'tecnico@prumo.local',
@@ -35,6 +36,8 @@ describe('AuthService.autenticar', () => {
       perfil: 'trabalhador',
       tentativas_falhas: 0,
       bloqueado_until: null,
+      ativo: true,
+      ...overrides,
     });
   }
 
@@ -87,6 +90,26 @@ describe('AuthService.autenticar', () => {
     await service.autenticar('tecnico@prumo.local', 'senha-correta');
 
     expect(repositorio.estadoAtual().tentativas_falhas).toBe(0);
+  });
+
+  test('rejeita login quando a conta está desativada, mesmo com a senha certa', async () => {
+    const repositorio = novoRepositorio({ ativo: false });
+    const service = new AuthService(repositorio);
+
+    const resultado = await service.autenticar('tecnico@prumo.local', 'senha-correta');
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('inativo');
+  });
+
+  test('rejeita login quando o administrador criou a conta mas o usuário ainda não definiu a senha', async () => {
+    const repositorio = novoRepositorio({ senha_hash: null });
+    const service = new AuthService(repositorio);
+
+    const resultado = await service.autenticar('tecnico@prumo.local', 'qualquer-coisa');
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('senha_nao_definida');
   });
 });
 

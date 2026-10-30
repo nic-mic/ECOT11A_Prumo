@@ -4,10 +4,16 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(120) NOT NULL,
     email VARCHAR(160) NOT NULL UNIQUE,
-    senha_hash VARCHAR(255) NOT NULL,
+    -- NULL = conta criada pelo administrador, ainda sem senha definida pelo
+    -- próprio usuário (ver token_definicao_senha). Login fica bloqueado até lá.
+    senha_hash VARCHAR(255),
     perfil VARCHAR(20) NOT NULL CHECK (perfil IN ('administrador', 'almoxarife', 'trabalhador')),
     tentativas_falhas INTEGER NOT NULL DEFAULT 0,
     bloqueado_until TIMESTAMP,
+    ativo BOOLEAN NOT NULL DEFAULT true,
+    ultimo_login TIMESTAMP,
+    token_definicao_senha VARCHAR(64) UNIQUE,
+    token_definicao_senha_expira TIMESTAMP,
     criado_em TIMESTAMP NOT NULL DEFAULT now()
 );
 

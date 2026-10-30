@@ -1,22 +1,131 @@
-const { usuariosMock } = require('../mocks/dadosMocados');
+const usuarioRepository = require('../repositories/usuarioRepository');
+const UsuarioService = require('../services/usuarioService');
+const { PERFIS } = require('../utils/perfil');
+
+const usuarioService = new UsuarioService(usuarioRepository);
 
 const SITUACAO_LABEL = {
   ativo: { texto: 'Ativo', classe: 'etiqueta-sucesso' },
-  bloqueado: { texto: 'Bloqueado', classe: 'etiqueta-erro' },
+  inativo: { texto: 'Inativo', classe: 'etiqueta-erro' },
 };
 
-function getUsuarios(req, res) {
-  res.render('usuarios/index', {
+const MENSAGEM_POR_MOTIVO = {
+  email_em_uso: 'Esse e-mail já está em uso por outro usuário.',
+  nao_pode_alterar_proprio_perfil: 'Você não pode alterar o seu próprio perfil.',
+  nao_pode_desativar_a_si_mesmo: 'Você não pode desativar a própria conta.',
+  nao_encontrado: 'Usuário não encontrado.',
+};
+
+function linkDeAtivacao(req, token) {
+  return `${req.protocol}://${req.get('host')}/definir-senha/${token}`;
+}
+
+function calcularTotais(usuarios) {
+  return {
+    todos: usuarios.length,
+    administradores: usuarios.filter((u) => u.perfil === 'administrador').length,
+    almoxarifes: usuarios.filter((u) => u.perfil === 'almoxarife').length,
+    trabalhadores: usuarios.filter((u) => u.perfil === 'trabalhador').length,
+  };
+}
+
+async function renderLista(req, res, { status = 200, erro = null, sucesso = null, modalErro = null, modalDados = {} } = {}) {
+  const usuarios = await usuarioService.listarTodos();
+
+  res.status(status).render('usuarios/index', {
     paginaAtiva: 'usuarios',
-    usuarios: usuariosMock,
+    usuarios,
     situacaoLabel: SITUACAO_LABEL,
-    totais: {
-      todos: usuariosMock.length,
-      administradores: usuariosMock.filter((u) => u.perfil === 'administrador').length,
-      almoxarifes: usuariosMock.filter((u) => u.perfil === 'almoxarife').length,
-      trabalhadores: usuariosMock.filter((u) => u.perfil === 'trabalhador').length,
-    },
+    perfis: PERFIS,
+    erro,
+    sucesso,
+    modalErro,
+    modalDados,
+    totais: calcularTotais(usuarios),
   });
 }
 
-module.exports = { getUsuarios };
+async function getUsuarios(req, res) {
+  // Flash simples via sessão: sobrevive só ao próximo render e depois some.
+  const sucesso = req.session.flashNovoUsuario || null;
+  delete req.session.flashNovoUsuario;
+
+  renderLista(req, res, { erro: req.query.erro || null, sucesso });
+}
+
+async function postCriar(req, res) {
+  const { nome, email, perfil } = req.body;
+  const dados = { nome, email, perfil };
+
+  if (!nome || !email) {
+    return renderLista(req, res, { status: 400, modalErro: 'Preencha nome e e-mail.', modalDados: dados });
+  }
+
+  const resultado = await usuarioService.criar({ nome, email, perfil });
+
+  if (!resultado.sucesso) {
+    const erro = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível criar o usuário.';
+    return renderLista(req, res, { status: 409, modalErro: erro, modalDados: dados });
+  }
+
+  req.session.flashNovoUsuario = {
+    nome: resultado.usuario.nome,
+    link: linkDeAtivacao(req, resultado.token),
+  };
+  res.redirect('/usuarios');
+}
+
+async function getEditar(req, res) {
+  const id = Number(req.params.id);
+  const usuario = await usuarioService.buscarPorId(id);
+
+  if (!usuario) {
+    return res.status(404).send('Usuário não encontrado.');
+  }
+
+  res.render('usuarios/editar', { paginaAtiva: 'usuarios', perfis: PERFIS, erro: null, usuario });
+}
+
+async function postAtualizar(req, res) {
+  const id = Number(req.params.id);
+  const { nome, email, perfil } = req.body;
+
+  if (!nome || !email) {
+    return res.status(400).render('usuarios/editar', {
+      paginaAtiva: 'usuarios',
+      perfis: PERFIS,
+      erro: 'Preencha nome e e-mail.',
+      usuario: { id, nome, email, perfil },
+    });
+  }
+
+  const resultado = await usuarioService.atualizar(id, { nome, email, perfil }, { usuarioLogadoId: req.session.usuario.id });
+
+  if (!resultado.sucesso) {
+    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível atualizar o usuário.';
+    return res.status(409).render('usuarios/editar', {
+      paginaAtiva: 'usuarios',
+      perfis: PERFIS,
+      erro: mensagem,
+      usuario: { id, nome, email, perfil },
+    });
+  }
+
+  res.redirect('/usuarios');
+}
+
+async function postAlternarSituacao(req, res) {
+  const id = Number(req.params.id);
+  const ativo = req.body.ativo === 'true';
+
+  const resultado = await usuarioService.alternarSituacao(id, ativo, { usuarioLogadoId: req.session.usuario.id });
+
+  if (!resultado.sucesso) {
+    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível atualizar a situação.';
+    return res.redirect(`/usuarios?erro=${encodeURIComponent(mensagem)}`);
+  }
+
+  res.redirect('/usuarios');
+}
+
+module.exports = { getUsuarios, postCriar, getEditar, postAtualizar, postAlternarSituacao };

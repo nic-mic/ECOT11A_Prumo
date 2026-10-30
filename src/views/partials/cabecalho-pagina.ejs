@@ -1,7 +1,9 @@
 <div class="cabecalho-pagina">
   <h1><%= titulo %></h1>
 
-  <% if (typeof acaoTexto !== 'undefined' && acaoTexto) { %>
+  <% if (typeof acaoModalAlvo !== 'undefined' && acaoModalAlvo) { %>
+  <button type="button" class="botao botao-primario" data-abre-modal="<%= acaoModalAlvo %>"><%= acaoTexto %></button>
+  <% } else if (typeof acaoTexto !== 'undefined' && acaoTexto) { %>
   <a href="<%= acaoHref || '#' %>" class="botao botao-primario"><%= acaoTexto %></a>
   <% } %>
 </div>

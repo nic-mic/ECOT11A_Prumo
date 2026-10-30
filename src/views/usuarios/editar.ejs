@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: 'Editar usuário' }) %>
+<body>
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <main class="app-conteudo">
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Editar usuário' }) %>
+
+      <div class="card card-formulario">
+        <% if (erro) { %>
+        <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
+        <% } %>
+
+        <% if (usuario.id === usuarioAtual.id) { %>
+        <div class="alerta alerta-erro" role="status">
+          <span>Você está editando a sua própria conta — não é possível trocar o próprio perfil.</span>
+        </div>
+        <% } %>
+
+        <form method="POST" action="/usuarios/<%= usuario.id %>" novalidate>
+          <div class="campo">
+            <label for="nome">Nome completo</label>
+            <input type="text" id="nome" name="nome" value="<%= usuario.nome %>" required autocomplete="name" />
+          </div>
+
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" value="<%= usuario.email %>" required autocomplete="email" />
+          </div>
+
+          <div class="campo">
+            <label for="perfil">Perfil</label>
+            <select id="perfil" name="perfil">
+              <% perfis.forEach((p) => { %>
+              <option value="<%= p.valor %>" <%= usuario.perfil === p.valor ? 'selected' : '' %>><%= p.rotulo %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="campo-acoes">
+            <a href="/usuarios" class="botao botao-secundario">Cancelar</a>
+            <button type="submit" class="botao botao-primario">Salvar alterações</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

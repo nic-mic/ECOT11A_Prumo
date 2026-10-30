@@ -1,8 +1,9 @@
-const { obras, materiais, statusMaterial, usuariosMock } = require('../mocks/dadosMocados');
+const { obras, materiais, statusMaterial } = require('../mocks/dadosMocados');
 const { STATUS_LABEL } = require('../utils/obraStatus');
 const { construirFatiasPizza } = require('../utils/graficoPizza');
+const usuarioRepository = require('../repositories/usuarioRepository');
 
-function getDashboard(req, res) {
+async function getDashboard(req, res) {
   const obrasEmAndamento = obras.filter((obra) => obra.status !== 'planejada');
   const materiaisComAlerta = materiais
     .map((material) => ({ ...material, status: statusMaterial(material) }))
@@ -16,12 +17,15 @@ function getDashboard(req, res) {
   }));
   const fatiasPizzaObras = construirFatiasPizza(contagemPorStatus);
 
+  // Obras/estoque ainda são mocados; usuários já vêm do banco de verdade.
+  const usuarios = await usuarioRepository.listarTodos();
+
   res.render('dashboard/index', {
     paginaAtiva: 'dashboard',
     kpis: {
       obrasEmAndamento: obrasEmAndamento.length,
       materiaisComAlerta: materiaisComAlerta.length,
-      funcionariosAtivos: usuariosMock.filter((u) => u.situacao === 'ativo').length,
+      funcionariosAtivos: usuarios.filter((u) => u.ativo).length,
     },
     obras: obrasEmAndamento.slice(0, 5),
     materiaisComAlerta: materiaisComAlerta.slice(0, 4),

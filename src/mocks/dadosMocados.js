@@ -1,7 +1,8 @@
 // Dados mocados — usados só pra desenhar as telas internas antes de ligar
 // no banco de verdade. Cada array aqui tem a cara do que as tabelas reais
-// (obras, etapas, materiais, usuarios) vão devolver quando entrarem repository
-// de verdade no lugar deste arquivo.
+// (obras, etapas, materiais) vão devolver quando entrar repository de
+// verdade no lugar deste arquivo. Usuários já saiu daqui — usa
+// usuarioRepository/usuarioService, ligados no banco.
 
 const obras = [
   { id: 1, nome: 'Residencial Aurora', cidade: 'Taubaté, SP', etapaAtual: 'Estrutura', progresso: 62, prazo: '2026-12-18', status: 'andamento' },
@@ -23,21 +24,10 @@ const materiais = [
   { id: 7, codigo: 'MAT-0072', nome: 'Fio flexível 2,5 mm²', categoria: 'Elétrica', quantidade: 18, quantidadeMinima: 25, unidade: 'rolos' },
 ];
 
-// Usuários mocados pra desenhar a tela — a versão com CRUD real (ligada no
-// banco, com o fluxo de criar/editar/promover perfil) é a próxima etapa.
-const usuariosMock = [
-  { id: 1, nome: 'Marina Souza', email: 'marina.souza@prumo.local', perfil: 'administrador', ultimoAcesso: 'Hoje, 09:12', situacao: 'ativo' },
-  { id: 2, nome: 'Rafael Lima', email: 'rafael.lima@prumo.local', perfil: 'almoxarife', ultimoAcesso: 'Ontem, 17:40', situacao: 'ativo' },
-  { id: 3, nome: 'Carla Mendes', email: 'carla.mendes@prumo.local', perfil: 'trabalhador', ultimoAcesso: '28/10/2026', situacao: 'ativo' },
-  { id: 4, nome: 'João Teixeira', email: 'joao.teixeira@prumo.local', perfil: 'trabalhador', ultimoAcesso: 'Hoje, 08:03', situacao: 'ativo' },
-  { id: 5, nome: 'Ana Lopes', email: 'ana.lopes@prumo.local', perfil: 'trabalhador', ultimoAcesso: 'Hoje, 07:55', situacao: 'ativo' },
-  { id: 6, nome: 'Pedro Alves', email: 'pedro.alves@prumo.local', perfil: 'trabalhador', ultimoAcesso: '25/10/2026', situacao: 'bloqueado' },
-];
-
 function statusMaterial(material) {
   if (material.quantidade <= 0) return 'sem-estoque';
   if (material.quantidade < material.quantidadeMinima) return 'estoque-baixo';
   return 'ok';
 }
 
-module.exports = { obras, materiais, usuariosMock, statusMaterial };
+module.exports = { obras, materiais, statusMaterial };

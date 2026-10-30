@@ -4,6 +4,9 @@ const ROTULOS = {
   trabalhador: 'Trabalhador de Campo',
 };
 
+// Lista ordenada pra popular <select> de perfil nos formulários.
+const PERFIS = Object.entries(ROTULOS).map(([valor, rotulo]) => ({ valor, rotulo }));
+
 function perfilLabel(perfil) {
   return ROTULOS[perfil] || perfil;
 }
@@ -17,4 +20,4 @@ function iniciais(nome) {
     .join('');
 }
 
-module.exports = { perfilLabel, iniciais };
+module.exports = { perfilLabel, iniciais, PERFIS };

@@ -1,0 +1,92 @@
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+
+const HORAS_VALIDADE_TOKEN = 48;
+
+class UsuarioService {
+  constructor(usuarioRepository) {
+    this.usuarioRepository = usuarioRepository;
+  }
+
+  async listarTodos() {
+    return this.usuarioRepository.listarTodos();
+  }
+
+  async buscarPorId(id) {
+    return this.usuarioRepository.buscarPorId(id);
+  }
+
+  // O administrador escolhe nome/e-mail/perfil, mas NÃO a senha — o usuário
+  // define a própria senha pelo link de ativação retornado aqui.
+  async criar({ nome, email, perfil }) {
+    const existente = await this.usuarioRepository.buscarPorEmail(email);
+
+    if (existente) {
+      return { sucesso: false, motivo: 'email_em_uso' };
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const tokenExpira = new Date(Date.now() + HORAS_VALIDADE_TOKEN * 60 * 60 * 1000);
+
+    const criado = await this.usuarioRepository.criarPendente({ nome, email, perfil, token, tokenExpira });
+
+    if (!criado) {
+      return { sucesso: false, motivo: 'email_em_uso' };
+    }
+
+    return { sucesso: true, usuario: { id: criado.id, nome, email, perfil }, token };
+  }
+
+  // Passo em que o usuário convidado define a própria senha pelo link.
+  async definirSenha(token, senha) {
+    const usuario = await this.usuarioRepository.buscarPorTokenDefinicaoSenha(token);
+
+    if (!usuario) {
+      return { sucesso: false, motivo: 'token_invalido' };
+    }
+
+    if (usuario.token_definicao_senha_expira && new Date(usuario.token_definicao_senha_expira) < new Date()) {
+      return { sucesso: false, motivo: 'token_expirado' };
+    }
+
+    const senhaHash = await bcrypt.hash(senha, 10);
+    await this.usuarioRepository.definirSenha(usuario.id, senhaHash);
+
+    return {
+      sucesso: true,
+      usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email, perfil: usuario.perfil },
+    };
+  }
+
+  // usuarioLogadoId: quem está fazendo a alteração — usado pra impedir que
+  // o administrador rebaixe o próprio perfil e fique sem acesso ao painel.
+  async atualizar(id, { nome, email, perfil }, { usuarioLogadoId }) {
+    if (id === usuarioLogadoId && perfil !== 'administrador') {
+      return { sucesso: false, motivo: 'nao_pode_alterar_proprio_perfil' };
+    }
+
+    const usuarioComEmail = await this.usuarioRepository.buscarPorEmail(email);
+    if (usuarioComEmail && usuarioComEmail.id !== id) {
+      return { sucesso: false, motivo: 'email_em_uso' };
+    }
+
+    const atualizado = await this.usuarioRepository.atualizar(id, { nome, email, perfil });
+
+    if (!atualizado) {
+      return { sucesso: false, motivo: 'nao_encontrado' };
+    }
+
+    return { sucesso: true };
+  }
+
+  async alternarSituacao(id, ativo, { usuarioLogadoId }) {
+    if (id === usuarioLogadoId && !ativo) {
+      return { sucesso: false, motivo: 'nao_pode_desativar_a_si_mesmo' };
+    }
+
+    await this.usuarioRepository.atualizarSituacao(id, ativo);
+    return { sucesso: true };
+  }
+}
+
+module.exports = UsuarioService;

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: 'Definir senha' }) %>
+<body class="fundo-planta tela-login">
+  <main class="login-painel card">
+    <%- include('../partials/marcas-canto') %>
+    <%- include('../partials/marca-login') %>
+
+    <% if (!tokenValido) { %>
+    <h1 class="login-titulo">Link inválido</h1>
+    <p class="login-subtitulo">Peça um novo link de ativação ao administrador.</p>
+    <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
+    <p class="login-subtitulo"><a href="/login">Voltar para o login</a></p>
+    <% } else { %>
+    <h1 class="login-titulo">Defina sua senha</h1>
+    <p class="login-subtitulo">
+      <%= nome ? `Bem-vindo(a), ${nome}! ` : '' %>Escolha a senha de acesso ao Prumo.
+    </p>
+
+    <% if (erro) { %>
+    <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
+    <% } %>
+
+    <form method="POST" class="form-acesso" novalidate>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" required minlength="8" autocomplete="new-password" autofocus />
+      </div>
+
+      <div class="campo">
+        <label for="confirmarSenha">Confirmar senha</label>
+        <input type="password" id="confirmarSenha" name="confirmarSenha" required minlength="8" autocomplete="new-password" />
+      </div>
+
+      <button type="submit" class="botao botao-primario login-botao">Definir senha e entrar</button>
+    </form>
+    <% } %>
+  </main>
+</body>
+</html>

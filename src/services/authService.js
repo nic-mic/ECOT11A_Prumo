@@ -15,6 +15,16 @@ class AuthService {
       return { sucesso: false, motivo: 'credenciais_invalidas' };
     }
 
+    if (!usuario.ativo) {
+      return { sucesso: false, motivo: 'inativo' };
+    }
+
+    // Conta criada pelo administrador: ele não define senha, quem define é
+    // o próprio usuário pelo link de ativação — até lá não há o que comparar.
+    if (!usuario.senha_hash) {
+      return { sucesso: false, motivo: 'senha_nao_definida' };
+    }
+
     if (usuario.bloqueado_until && new Date(usuario.bloqueado_until) > new Date()) {
       return { sucesso: false, motivo: 'bloqueado', bloqueadoUntil: usuario.bloqueado_until };
     }
@@ -34,7 +44,7 @@ class AuthService {
       return { sucesso: false, motivo: 'credenciais_invalidas' };
     }
 
-    await this.usuarioRepository.resetarTentativas(usuario.id);
+    await this.usuarioRepository.registrarLoginBemSucedido(usuario.id);
 
     return {
       sucesso: true,
