@@ -50,6 +50,29 @@ class AuthService {
   async hashSenha(senha) {
     return bcrypt.hash(senha, 10);
   }
+
+  // Cadastro público: sempre entra como "trabalhador" (menor privilégio).
+  // Administrador e almoxarife só são atribuídos depois, pelo painel de usuários.
+  async registrar({ nome, email, senha }) {
+    const existente = await this.usuarioRepository.buscarPorEmail(email);
+
+    if (existente) {
+      return { sucesso: false, motivo: 'email_em_uso' };
+    }
+
+    const senhaHash = await this.hashSenha(senha);
+    const perfil = 'trabalhador';
+    const criado = await this.usuarioRepository.criar({ nome, email, senhaHash, perfil });
+
+    if (!criado) {
+      return { sucesso: false, motivo: 'email_em_uso' };
+    }
+
+    return {
+      sucesso: true,
+      usuario: { id: criado.id, nome, email, perfil },
+    };
+  }
 }
 
 module.exports = AuthService;

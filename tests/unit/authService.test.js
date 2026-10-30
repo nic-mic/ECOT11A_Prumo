@@ -89,3 +89,64 @@ describe('AuthService.autenticar', () => {
     expect(repositorio.estadoAtual().tentativas_falhas).toBe(0);
   });
 });
+
+function criarRepositorioDeCadastroFalso() {
+  const usuarios = [];
+  let proximoId = 1;
+
+  return {
+    async buscarPorEmail(email) {
+      return usuarios.find((usuario) => usuario.email === email) || null;
+    },
+    async criar({ nome, email, senhaHash, perfil }) {
+      if (usuarios.some((usuario) => usuario.email === email)) {
+        return null;
+      }
+      const criado = { id: proximoId, nome, email, senhaHash, perfil };
+      proximoId += 1;
+      usuarios.push(criado);
+      return criado;
+    },
+    listarTodos: () => usuarios,
+  };
+}
+
+describe('AuthService.registrar', () => {
+  test('cadastra um novo usuário sempre com o perfil trabalhador', async () => {
+    const repositorio = criarRepositorioDeCadastroFalso();
+    const service = new AuthService(repositorio);
+
+    const resultado = await service.registrar({
+      nome: 'Maria Técnica',
+      email: 'maria@prumo.local',
+      senha: 'senha-forte',
+    });
+
+    expect(resultado.sucesso).toBe(true);
+    expect(resultado.usuario.perfil).toBe('trabalhador');
+    expect(repositorio.listarTodos()).toHaveLength(1);
+  });
+
+  test('rejeita cadastro com e-mail já existente', async () => {
+    const repositorio = criarRepositorioDeCadastroFalso();
+    const service = new AuthService(repositorio);
+
+    await service.registrar({ nome: 'Maria Técnica', email: 'maria@prumo.local', senha: 'senha-forte' });
+    const resultado = await service.registrar({ nome: 'Outra Maria', email: 'maria@prumo.local', senha: 'outra-senha' });
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('email_em_uso');
+    expect(repositorio.listarTodos()).toHaveLength(1);
+  });
+
+  test('salva a senha como hash, nunca em texto puro', async () => {
+    const repositorio = criarRepositorioDeCadastroFalso();
+    const service = new AuthService(repositorio);
+
+    await service.registrar({ nome: 'Maria Técnica', email: 'maria@prumo.local', senha: 'senha-forte' });
+
+    const [usuarioSalvo] = repositorio.listarTodos();
+    expect(usuarioSalvo.senhaHash).not.toBe('senha-forte');
+    expect(await bcrypt.compare('senha-forte', usuarioSalvo.senhaHash)).toBe(true);
+  });
+});

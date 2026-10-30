@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400">
+  <defs>
+    <pattern id="gd" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <pattern id="gl" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#1F4FB0" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <symbol id="mark" viewBox="0 0 96 96">
+      <g fill="none" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter">
+        <rect x="6" y="6" width="84" height="84" stroke-width="1" opacity="0.4"/>
+        <path d="M6 16V6H16M80 6H90V16M6 80V90H16M80 90H90V80" stroke-width="3"/>
+        <path d="M16 6V9M24 6V9M32 6V9M40 6V9M48 6V12M56 6V9M64 6V9M72 6V9M80 6V9" stroke-width="1" opacity="0.7"/>
+        <path d="M90 16H87M90 24H87M90 32H87M90 40H87M90 48H84M90 56H87M90 64H87M90 72H87M90 80H87" stroke-width="1" opacity="0.7"/>
+        <path d="M48 0V12M48 78V96" stroke-width="1" stroke-dasharray="5 2 1 2" opacity="0.6"/>
+        <path d="M12 18H30M16 18V72M13 21L19 15M13 75L19 69" stroke-width="1.25"/>
+        <circle cx="48" cy="18" r="3" stroke-width="2"/>
+        <path d="M48 21V28" stroke-width="2"/>
+        <path d="M39 28H57V34H39Z" stroke-width="2"/>
+        <path d="M20 72H76" stroke-width="2"/>
+        <path d="M24 77L29 72M32 77L37 72M40 77L45 72M56 77L61 72M64 77L69 72M72 77L77 72" stroke-width="1" opacity="0.7"/>
+        <path d="M54 72V67H48" stroke-width="1"/>
+      </g>
+      <polygon points="40,34 48,34 48,72 40,46" fill="#FF7A1A"/>
+      <polygon points="48,34 56,34 56,46 48,72" fill="#D95A10"/>
+      <path d="M40 38H56M40 41H56" stroke="#0B1530" stroke-opacity="0.45" stroke-width="1"/>
+    </symbol>
+    <symbol id="logo" viewBox="0 0 264 96">
+      <use href="#mark" x="0" y="0" width="96" height="96"/>
+      <g transform="translate(120 16)" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter">
+        <path d="M0 46V18H18V33H0"/>
+        <path d="M30 46V18H48V33H30M39 33L48 46"/>
+        <path d="M60 18V46H78V18"/>
+        <path d="M90 46V18L101 34L112 18V46"/>
+        <path d="M124 18H142V46H124Z"/>
+      </g>
+    </symbol>
+  </defs>
+  <style>.lbl { font: 500 11px monospace; letter-spacing: 0.08em; }</style>
+
+  <rect x="0" y="0" width="480" height="400" fill="#0B1530"/>
+  <rect x="0" y="0" width="480" height="400" fill="url(#gd)"/>
+  <g style="color:#EAF0FA">
+    <use href="#logo" x="29" y="90" width="422" height="154"/>
+    <use href="#mark" x="48" y="276" width="96" height="96"/>
+    <use href="#mark" x="176" y="292" width="64" height="64"/>
+    <use href="#mark" x="272" y="308" width="32" height="32"/>
+  </g>
+  <text x="24" y="36" class="lbl" fill="#9FB0D0">TEMA ESCURO</text>
+
+  <rect x="480" y="0" width="480" height="400" fill="#F3F6FB"/>
+  <rect x="480" y="0" width="480" height="400" fill="url(#gl)"/>
+  <g style="color:#0B1B3D">
+    <use href="#logo" x="509" y="90" width="422" height="154"/>
+    <use href="#mark" x="528" y="276" width="96" height="96"/>
+    <use href="#mark" x="656" y="292" width="64" height="64"/>
+    <use href="#mark" x="752" y="308" width="32" height="32"/>
+  </g>
+  <text x="504" y="36" class="lbl" fill="#4A5B7C">TEMA CLARO</text>
+  <line x1="480" y1="0" x2="480" y2="400" stroke="#2A3F73" stroke-width="1"/>
+</svg>
