@@ -2,6 +2,9 @@ const path = require('path');
 const express = require('express');
 const session = require('express-session');
 
+const authRoutes = require('./routes/authRoutes');
+const requireAuth = require('./middlewares/requireAuth');
+
 const app = express();
 
 app.set('view engine', 'ejs');
@@ -20,6 +23,13 @@ app.use(
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+app.use('/', authRoutes);
+
+// Dashboard ainda não foi construído: placeholder só pra validar o login.
+app.get('/', requireAuth, (req, res) => {
+  res.send(`Logado como ${req.session.usuario.nome} (${req.session.usuario.perfil}). Dashboard em construção.`);
 });
 
 module.exports = app;

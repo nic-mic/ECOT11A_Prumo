@@ -1,0 +1,38 @@
+/* Design tokens — ver DESIGN.md seção 3 */
+
+:root[data-theme="dark"] {
+  --bg: #0B1530;
+  --surface: #101E3F;
+  --surface-2: #152650;
+  --border: #2A3F73;
+  --grid-line: rgba(255, 255, 255, 0.05);
+  --text: #EAF0FA;
+  --text-muted: #9FB0D0;
+  --primary: #5B8DEF;
+  --primary-hover: #7AA3F5;
+  --accent: #FF7A1A;
+  --accent-hover: #FF9040;
+  --on-accent: #0B1530;
+  --danger: #FF6B6B;
+  --success: #3DD68C;
+  --warning: #FFC53D;
+}
+
+:root[data-theme="light"] {
+  --bg: #F3F6FB;
+  --surface: #FFFFFF;
+  --surface-2: #E9EFF8;
+  --border: #B8C6DD;
+  --grid-line: rgba(31, 79, 176, 0.07);
+  --text: #0B1B3D;
+  --text-muted: #4A5B7C;
+  --primary: #1F4FB0;
+  --primary-hover: #173F90;
+  --accent: #F26B1D;
+  --accent-text: #B84300;
+  --accent-hover: #D95A10;
+  --on-accent: #0B1B3D;
+  --danger: #C92A2A;
+  --success: #1B7F4B;
+  --warning: #9A5B00;
+}

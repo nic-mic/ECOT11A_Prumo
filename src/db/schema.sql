@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     email VARCHAR(160) NOT NULL UNIQUE,
     senha_hash VARCHAR(255) NOT NULL,
     perfil VARCHAR(20) NOT NULL CHECK (perfil IN ('administrador', 'almoxarife', 'trabalhador')),
+    tentativas_falhas INTEGER NOT NULL DEFAULT 0,
+    bloqueado_until TIMESTAMP,
     criado_em TIMESTAMP NOT NULL DEFAULT now()
 );
 
