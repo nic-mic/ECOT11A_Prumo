@@ -18,3 +18,7 @@ npm-debug.log*
 
 # Test coverage
 coverage/
+
+#CLAUDE Documents
+CLAUDE.md
+DESIGN.md
