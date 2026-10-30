@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: 'Dashboard' }) %>
+<body>
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <main class="app-conteudo">
+      <%- include('../partials/cabecalho-pagina', {
+        titulo: 'Dashboard',
+        subtitulo: 'Resumo das obras, etapas e estoque que você pode ver.',
+        acaoTexto: '+ Nova obra',
+        acaoHref: '/obras'
+      }) %>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <p class="kpi-rotulo">Obras em andamento</p>
+          <p class="kpi-valor"><%= kpis.obrasEmAndamento %></p>
+          <p class="kpi-nota <%= kpis.obrasAtrasadas > 0 ? 'erro' : '' %>">
+            <% if (kpis.obrasAtrasadas > 0) { %>⚠ <%= kpis.obrasAtrasadas %> atrasada(s)<% } else { %>Nenhuma atrasada<% } %>
+          </p>
+        </div>
+        <% if (['administrador', 'almoxarife'].includes(usuarioAtual.perfil)) { %>
+        <div class="card">
+          <p class="kpi-rotulo">Itens com estoque baixo</p>
+          <p class="kpi-valor"><%= kpis.materiaisComAlerta %></p>
+          <p class="kpi-nota atencao">Ver no almoxarifado</p>
+        </div>
+        <% } %>
+        <div class="card">
+          <p class="kpi-rotulo">Obras planejadas</p>
+          <p class="kpi-valor"><%= kpis.obrasPlanejadas %></p>
+          <p class="kpi-nota">Aguardando início</p>
+        </div>
+        <% if (usuarioAtual.perfil === 'administrador') { %>
+        <div class="card">
+          <p class="kpi-rotulo">Usuários cadastrados</p>
+          <p class="kpi-valor"><%= kpis.usuariosCadastrados %></p>
+          <p class="kpi-nota <%= kpis.usuariosBloqueados > 0 ? 'erro' : '' %>">
+            <%= kpis.usuariosBloqueados %> bloqueado(s)
+          </p>
+        </div>
+        <% } %>
+      </div>
+
+      <div class="grade-dashboard">
+        <div class="card">
+          <div class="card-titulo-linha">
+            <h2>Obras em andamento</h2>
+            <a href="/obras">Ver todas</a>
+          </div>
+
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>Obra</th>
+                  <th>Etapa atual</th>
+                  <th>Progresso</th>
+                  <th>Prazo</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% obras.forEach((obra) => { %>
+                <tr>
+                  <td class="tabela-celula-principal">
+                    <strong><%= obra.nome %></strong>
+                    <span><%= obra.cidade %></span>
+                  </td>
+                  <td><%= obra.etapaAtual %></td>
+                  <td>
+                    <span class="barra-progresso">
+                      <span class="barra-progresso-preenchimento" style="width: <%= obra.progresso %>%"></span>
+                    </span>
+                    <span class="mono"><%= obra.progresso %>%</span>
+                  </td>
+                  <td class="mono"><%= obra.prazo ? new Date(obra.prazo).toLocaleDateString('pt-BR') : 'Sem data' %></td>
+                  <td>
+                    <span class="etiqueta <%= statusLabel[obra.status].classe %>"><%= statusLabel[obra.status].texto %></span>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="coluna-lateral-dashboard">
+          <div class="card">
+            <div class="card-titulo-linha">
+              <h2>Obras por status</h2>
+            </div>
+            <div class="grafico-barras">
+              <% contagemPorStatus.forEach((item) => { %>
+              <div class="grafico-barra-grupo">
+                <span class="mono grafico-barra-valor"><%= item.quantidade %></span>
+                <div class="grafico-barra" style="height: <%= Math.max((item.quantidade / maiorContagem) * 80, 4) %>px"></div>
+                <span class="grafico-barra-rotulo"><%= item.rotulo %></span>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <% if (['administrador', 'almoxarife'].includes(usuarioAtual.perfil)) { %>
+          <div class="card">
+            <div class="card-titulo-linha">
+              <h2>Estoque crítico</h2>
+              <a href="/almoxarifado">Abrir almoxarifado</a>
+            </div>
+            <div class="lista-estoque-critico">
+              <% materiaisComAlerta.forEach((material) => { %>
+              <div class="item-estoque-critico">
+                <div>
+                  <strong><%= material.nome %></strong>
+                  <span class="quantidade"><%= material.quantidade %> de <%= material.quantidadeMinima %> <%= material.unidade %></span>
+                </div>
+                <span class="etiqueta <%= material.status === 'sem-estoque' ? 'etiqueta-erro' : 'etiqueta-atencao' %>">
+                  <%= material.status === 'sem-estoque' ? 'Sem estoque' : 'Estoque baixo' %>
+                </span>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

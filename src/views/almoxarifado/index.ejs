@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: 'Almoxarifado' }) %>
+<body>
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <main class="app-conteudo">
+      <%- include('../partials/cabecalho-pagina', {
+        titulo: 'Almoxarifado',
+        subtitulo: 'Materiais, quantidades e movimentações de estoque.',
+        acaoTexto: '+ Registrar movimentação',
+        acaoHref: '#'
+      }) %>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <p class="kpi-rotulo">Itens cadastrados</p>
+          <p class="kpi-valor"><%= totais.cadastrados %></p>
+        </div>
+        <div class="card">
+          <p class="kpi-rotulo">Abaixo do mínimo</p>
+          <p class="kpi-valor"><%= totais.estoqueBaixo %></p>
+          <p class="kpi-nota atencao">Repor em breve</p>
+        </div>
+        <div class="card">
+          <p class="kpi-rotulo">Sem estoque</p>
+          <p class="kpi-valor"><%= totais.semEstoque %></p>
+          <p class="kpi-nota <%= totais.semEstoque > 0 ? 'erro' : '' %>">
+            <%= totais.semEstoque > 0 ? 'Saída bloqueada' : 'Tudo disponível' %>
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="barra-ferramentas">
+          <div class="abas abas-barra-ferramentas" role="tablist">
+            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todos <%= totais.cadastrados %></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Estoque baixo <%= totais.estoqueBaixo %></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Sem estoque <%= totais.semEstoque %></button>
+          </div>
+
+          <label class="campo-busca">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/>
+            </svg>
+            <input type="search" placeholder="Buscar por código ou material" aria-label="Buscar material" />
+          </label>
+        </div>
+
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Material</th>
+                <th>Categoria</th>
+                <th>Quantidade</th>
+                <th>Mínimo</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% materiais.forEach((material) => { %>
+              <tr>
+                <td class="mono"><%= material.codigo %></td>
+                <td><%= material.nome %></td>
+                <td><%= material.categoria %></td>
+                <td class="mono"><%= material.quantidade %> <%= material.unidade %></td>
+                <td class="mono"><%= material.quantidadeMinima %> <%= material.unidade %></td>
+                <td>
+                  <span class="etiqueta <%= statusLabel[material.status].classe %>"><%= statusLabel[material.status].texto %></span>
+                </td>
+                <td>
+                  <div class="tabela-acoes">
+                    <button type="button" class="botao botao-secundario botao-compacto">Entrada</button>
+                    <button type="button" class="botao botao-secundario botao-compacto">Saída</button>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/abas-secundarias.js"></script>
+</body>
+</html>

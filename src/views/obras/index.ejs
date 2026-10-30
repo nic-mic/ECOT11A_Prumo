@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: 'Obras' }) %>
+<body>
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <main class="app-conteudo">
+      <%- include('../partials/cabecalho-pagina', {
+        titulo: 'Obras',
+        subtitulo: 'Clique em uma obra para ver as etapas e tarefas dela.',
+        acaoTexto: '+ Nova obra',
+        acaoHref: '#'
+      }) %>
+
+      <div class="card">
+        <div class="barra-ferramentas">
+          <div class="abas abas-barra-ferramentas" role="tablist">
+            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todas <%= totais.todas %></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Em andamento <%= totais.andamento %></button>
+            <button type="button" class="aba" role="tab" aria-selected="false">Planejadas <%= totais.planejadas %></button>
+          </div>
+
+          <label class="campo-busca">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/>
+            </svg>
+            <input type="search" placeholder="Buscar por obra ou cidade" aria-label="Buscar obra" />
+          </label>
+        </div>
+
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Obra</th>
+                <th>Etapa atual</th>
+                <th>Progresso</th>
+                <th>Prazo</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% obras.forEach((obra) => { %>
+              <tr>
+                <td class="tabela-celula-principal">
+                  <strong><%= obra.nome %></strong>
+                  <span><%= obra.cidade %></span>
+                </td>
+                <td><%= obra.etapaAtual %></td>
+                <td>
+                  <span class="barra-progresso">
+                    <span class="barra-progresso-preenchimento" style="width: <%= obra.progresso %>%"></span>
+                  </span>
+                  <span class="mono"><%= obra.progresso %>%</span>
+                </td>
+                <td class="mono"><%= obra.prazo ? new Date(obra.prazo).toLocaleDateString('pt-BR') : 'Sem data' %></td>
+                <td>
+                  <span class="etiqueta <%= statusLabel[obra.status].classe %>"><%= statusLabel[obra.status].texto %></span>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/abas-secundarias.js"></script>
+</body>
+</html>
