@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const { validarSenha, EMAIL_REGEX } = require('../utils/validacaoUsuario');
 
 const HORAS_VALIDADE_TOKEN = 48;
 
@@ -85,6 +86,52 @@ class UsuarioService {
     }
 
     await this.usuarioRepository.atualizarSituacao(id, ativo);
+    return { sucesso: true };
+  }
+
+  // Autoatualização pela tela de Perfil — sem campo perfil (papel), que só
+  // um administrador muda.
+  async atualizarDadosProprios(id, { nome, email, dataAdmissao }) {
+    if (!nome || !email) {
+      return { sucesso: false, motivo: 'campos_obrigatorios' };
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      return { sucesso: false, motivo: 'email_invalido' };
+    }
+
+    const usuarioComEmail = await this.usuarioRepository.buscarPorEmail(email);
+    if (usuarioComEmail && usuarioComEmail.id !== id) {
+      return { sucesso: false, motivo: 'email_em_uso' };
+    }
+
+    await this.usuarioRepository.atualizarDadosProprios(id, { nome, email, dataAdmissao });
+    return { sucesso: true };
+  }
+
+  async trocarSenha(id, { senhaAtual, novaSenha, confirmarSenha }) {
+    const usuario = await this.usuarioRepository.buscarPorId(id);
+    if (!usuario || !usuario.senha_hash) {
+      return { sucesso: false, motivo: 'nao_encontrado' };
+    }
+
+    const senhaAtualCorreta = await bcrypt.compare(senhaAtual || '', usuario.senha_hash);
+    if (!senhaAtualCorreta) {
+      return { sucesso: false, motivo: 'senha_atual_incorreta' };
+    }
+
+    const erroSenha = validarSenha({ senha: novaSenha, confirmarSenha });
+    if (erroSenha) {
+      return { sucesso: false, motivo: 'senha_invalida', mensagem: erroSenha };
+    }
+
+    const novaSenhaHash = await bcrypt.hash(novaSenha, 10);
+    await this.usuarioRepository.definirSenha(id, novaSenhaHash);
+    return { sucesso: true };
+  }
+
+  async atualizarFoto(id, fotoUrl) {
+    await this.usuarioRepository.atualizarFoto(id, fotoUrl);
     return { sucesso: true };
   }
 }

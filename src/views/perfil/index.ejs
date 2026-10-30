@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: 'Perfil' }) %>
+<body>
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <main class="app-conteudo">
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Perfil' }) %>
+
+      <% if (sucesso) { %>
+      <div class="alerta alerta-sucesso" role="status"><span><%= sucesso %></span></div>
+      <% } %>
+      <% if (erro) { %>
+      <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
+      <% } %>
+
+      <div class="card card-perfil">
+        <section class="secao-perfil">
+          <h2 class="secao-perfil-titulo">Foto</h2>
+
+          <form method="POST" action="/perfil/foto" enctype="multipart/form-data" class="linha-perfil-foto">
+            <% if (usuario.foto_url) { %>
+            <img src="<%= usuario.foto_url %>" alt="" class="avatar avatar-grande avatar-foto" />
+            <% } else { %>
+            <span class="avatar avatar-grande"><%= iniciais(usuario.nome) %></span>
+            <% } %>
+
+            <label class="botao botao-secundario botao-compacto campo-upload-foto">
+              Trocar foto
+              <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" data-auto-submit hidden />
+            </label>
+            <span class="campo-ajuda">JPG, PNG ou WEBP, até 2MB.</span>
+          </form>
+        </section>
+
+        <hr class="divisor-perfil" />
+
+        <section class="secao-perfil">
+          <h2 class="secao-perfil-titulo">Dados da conta</h2>
+
+          <form method="POST" action="/perfil" novalidate>
+            <div class="linha-campos">
+              <div class="campo">
+                <label for="perfil-nome">Nome completo</label>
+                <input type="text" id="perfil-nome" name="nome" value="<%= usuario.nome %>" required />
+              </div>
+
+              <div class="campo">
+                <label for="perfil-email">E-mail</label>
+                <input type="email" id="perfil-email" name="email" value="<%= usuario.email %>" required />
+              </div>
+            </div>
+
+            <div class="linha-campos">
+              <div class="campo">
+                <label for="perfil-perfil">Perfil</label>
+                <input type="text" id="perfil-perfil" value="<%= perfilLabel(usuario.perfil) %>" disabled />
+              </div>
+
+              <div class="campo">
+                <label for="perfil-admissao">Data de admissão</label>
+                <input type="date" id="perfil-admissao" name="dataAdmissao" value="<%= usuario.data_admissao || '' %>" />
+              </div>
+            </div>
+            <p class="campo-ajuda campo-ajuda-bloco">Só um administrador pode alterar seu perfil, pelo painel de Usuários.</p>
+
+            <div class="campo-acoes">
+              <button type="submit" class="botao botao-primario">Salvar alterações</button>
+            </div>
+          </form>
+        </section>
+
+        <hr class="divisor-perfil" />
+
+        <section class="secao-perfil secao-perfil-linha">
+          <div>
+            <h2 class="secao-perfil-titulo">Senha</h2>
+            <p class="campo-ajuda">Troque periodicamente pra manter sua conta segura.</p>
+          </div>
+          <button type="button" class="botao botao-secundario" data-abre-modal="modal-trocar-senha">Trocar senha</button>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <%- include('../partials/modal', {
+    id: 'modal-trocar-senha',
+    titulo: 'Trocar senha',
+    corpo: '../perfil/_formulario-senha',
+    corpoDados: { erroSenha }
+  }) %>
+
+  <script src="/js/auto-submit.js"></script>
+  <script src="/js/modal.js"></script>
+  <% if (erroSenha) { %>
+  <script>
+    document.getElementById('modal-trocar-senha').showModal();
+  </script>
+  <% } %>
+</body>
+</html>

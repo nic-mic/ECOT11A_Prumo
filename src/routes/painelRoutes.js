@@ -7,10 +7,7 @@ const router = express.Router();
 
 router.get('/', requireAuth, dashboardController.getDashboard);
 
-// Telas ainda não construídas — só pra sidebar não levar a um 404.
-router.get('/perfil', requireAuth, (req, res) => {
-  res.render('em-construcao', { paginaAtiva: 'perfil', titulo: 'Perfil' });
-});
+// Tela ainda não construída — só pra sidebar não levar a um 404.
 router.get('/configuracoes', requireAuth, (req, res) => {
   res.render('em-construcao', { paginaAtiva: 'configuracoes', titulo: 'Configurações' });
 });

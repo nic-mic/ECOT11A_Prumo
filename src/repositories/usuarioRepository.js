@@ -84,6 +84,22 @@ const usuarioRepository = {
   async atualizarSituacao(id, ativo) {
     await pool.query('UPDATE usuarios SET ativo = $1 WHERE id = $2', [ativo, id]);
   },
+
+  // Autoatualização pela tela de Perfil — não toca no campo perfil (papel),
+  // que só um administrador muda, pelo painel de Usuários.
+  async atualizarDadosProprios(id, { nome, email, dataAdmissao }) {
+    const { rows } = await pool.query(
+      `UPDATE usuarios SET nome = $1, email = $2, data_admissao = $3
+       WHERE id = $4
+       RETURNING id`,
+      [nome, email, dataAdmissao || null, id]
+    );
+    return rows[0] || null;
+  },
+
+  async atualizarFoto(id, fotoUrl) {
+    await pool.query('UPDATE usuarios SET foto_url = $1 WHERE id = $2', [fotoUrl, id]);
+  },
 };
 
 module.exports = usuarioRepository;

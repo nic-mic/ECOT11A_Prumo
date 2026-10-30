@@ -1,5 +1,6 @@
-// Troca de status de uma etapa já salva direto ao escolher no <select>,
-// sem precisar de um botão "salvar" separado.
+// Envia o form sozinho ao mudar o campo (select de status/responsável numa
+// linha de tabela, input de arquivo de foto), sem precisar de um botão
+// "salvar" separado.
 (function () {
   document.querySelectorAll('[data-auto-submit]').forEach(function (campo) {
     campo.addEventListener('change', function () {

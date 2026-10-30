@@ -53,6 +53,7 @@ class AuthService {
         nome: usuario.nome,
         email: usuario.email,
         perfil: usuario.perfil,
+        fotoUrl: usuario.foto_url,
       },
     };
   }

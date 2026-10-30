@@ -83,7 +83,11 @@
 
     <div class="sidebar-usuario">
       <a href="/perfil" class="sidebar-usuario-link">
+        <% if (usuarioAtual.fotoUrl) { %>
+        <img src="<%= usuarioAtual.fotoUrl %>" alt="" class="avatar avatar-foto" />
+        <% } else { %>
         <span class="avatar"><%= iniciais(usuarioAtual.nome) %></span>
+        <% } %>
         <div class="sidebar-usuario-info">
           <strong><%= usuarioAtual.nome %></strong>
           <span><%= perfilLabel(usuarioAtual.perfil) %></span>

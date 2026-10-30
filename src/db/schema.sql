@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     bloqueado_until TIMESTAMP,
     ativo BOOLEAN NOT NULL DEFAULT true,
     ultimo_login TIMESTAMP,
+    foto_url VARCHAR(255),
+    data_admissao DATE,
     token_definicao_senha VARCHAR(64) UNIQUE,
     token_definicao_senha_expira TIMESTAMP,
     criado_em TIMESTAMP NOT NULL DEFAULT now()

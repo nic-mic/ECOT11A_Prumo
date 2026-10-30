@@ -116,6 +116,10 @@ button {
   line-height: 1.4;
 }
 
+.campo-ajuda-bloco {
+  margin: 12px 0 0;
+}
+
 .campo input,
 .campo select {
   height: 40px;
@@ -615,6 +619,57 @@ dialog.modal::backdrop {
   justify-content: center;
   font-size: 12px;
   font-weight: 600;
+}
+
+.avatar-foto {
+  object-fit: cover;
+}
+
+.avatar-grande {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+}
+
+/* Tela de Perfil — card único com seções separadas por divisória fina,
+   inspirado num layout de "Settings" mais horizontal, mas sem fugir do
+   resto do design system (cantos retos, sem sombra, tokens de cor). */
+.card-perfil {
+  max-width: 640px;
+}
+
+.secao-perfil-titulo {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.secao-perfil-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.secao-perfil-linha .secao-perfil-titulo {
+  margin-bottom: 4px;
+}
+
+.divisor-perfil {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+.linha-perfil-foto {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.campo-upload-foto {
+  cursor: pointer;
 }
 
 .sidebar-usuario-info {

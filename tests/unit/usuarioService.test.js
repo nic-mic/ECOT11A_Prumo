@@ -52,6 +52,16 @@ function criarRepositorioFalso(usuariosIniciais = []) {
       const usuario = usuarios.find((u) => u.id === id);
       if (usuario) usuario.ativo = ativo;
     },
+    async atualizarDadosProprios(id, { nome, email, dataAdmissao }) {
+      const usuario = usuarios.find((u) => u.id === id);
+      if (!usuario) return null;
+      Object.assign(usuario, { nome, email, data_admissao: dataAdmissao || null });
+      return { id };
+    },
+    async atualizarFoto(id, fotoUrl) {
+      const usuario = usuarios.find((u) => u.id === id);
+      if (usuario) usuario.foto_url = fotoUrl;
+    },
     estadoAtual: () => usuarios,
   };
 }
@@ -201,5 +211,123 @@ describe('UsuarioService.alternarSituacao', () => {
     expect(resultado.sucesso).toBe(false);
     expect(resultado.motivo).toBe('nao_pode_desativar_a_si_mesmo');
     expect(repositorio.estadoAtual()[0].ativo).toBe(true);
+  });
+});
+
+describe('UsuarioService.atualizarDadosProprios', () => {
+  test('atualiza nome, e-mail e data de admissão, sem tocar no perfil', async () => {
+    const repositorio = criarRepositorioFalso([{ id: 1, nome: 'Rafael', email: 'rafael@prumo.local', perfil: 'trabalhador' }]);
+    const service = new UsuarioService(repositorio);
+
+    const resultado = await service.atualizarDadosProprios(1, { nome: 'Rafael Lima', email: 'rafael.lima@prumo.local', dataAdmissao: '2024-03-01' });
+
+    expect(resultado.sucesso).toBe(true);
+    expect(repositorio.estadoAtual()[0]).toMatchObject({ nome: 'Rafael Lima', email: 'rafael.lima@prumo.local', perfil: 'trabalhador' });
+  });
+
+  test('rejeita nome ou e-mail em branco', async () => {
+    const repositorio = criarRepositorioFalso([{ id: 1, nome: 'Rafael', email: 'rafael@prumo.local', perfil: 'trabalhador' }]);
+    const service = new UsuarioService(repositorio);
+
+    const resultado = await service.atualizarDadosProprios(1, { nome: '', email: 'rafael@prumo.local' });
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('campos_obrigatorios');
+  });
+
+  test('rejeita e-mail com formato inválido', async () => {
+    const repositorio = criarRepositorioFalso([{ id: 1, nome: 'Rafael', email: 'rafael@prumo.local', perfil: 'trabalhador' }]);
+    const service = new UsuarioService(repositorio);
+
+    const resultado = await service.atualizarDadosProprios(1, { nome: 'Rafael', email: 'nao-é-email' });
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('email_invalido');
+  });
+
+  test('rejeita e-mail que já pertence a outro usuário', async () => {
+    const repositorio = criarRepositorioFalso([
+      { id: 1, nome: 'Rafael', email: 'rafael@prumo.local', perfil: 'trabalhador' },
+      { id: 2, nome: 'Carla', email: 'carla@prumo.local', perfil: 'trabalhador' },
+    ]);
+    const service = new UsuarioService(repositorio);
+
+    const resultado = await service.atualizarDadosProprios(1, { nome: 'Rafael', email: 'carla@prumo.local' });
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('email_em_uso');
+  });
+});
+
+describe('UsuarioService.trocarSenha', () => {
+  test('troca a senha quando a atual está correta', async () => {
+    const repositorio = criarRepositorioFalso();
+    const service = new UsuarioService(repositorio);
+    const { token } = await service.criar({ nome: 'Rafael', email: 'rafael@prumo.local', perfil: 'trabalhador' });
+    await service.definirSenha(token, 'senha-antiga');
+
+    const resultado = await service.trocarSenha(1, { senhaAtual: 'senha-antiga', novaSenha: 'senha-nova-123', confirmarSenha: 'senha-nova-123' });
+
+    expect(resultado.sucesso).toBe(true);
+    const usuario = repositorio.estadoAtual()[0];
+    expect(await bcrypt.compare('senha-nova-123', usuario.senha_hash)).toBe(true);
+  });
+
+  test('rejeita quando a senha atual está incorreta', async () => {
+    const repositorio = criarRepositorioFalso();
+    const service = new UsuarioService(repositorio);
+    const { token } = await service.criar({ nome: 'Rafael', email: 'rafael@prumo.local', perfil: 'trabalhador' });
+    await service.definirSenha(token, 'senha-antiga');
+
+    const resultado = await service.trocarSenha(1, { senhaAtual: 'senha-errada', novaSenha: 'senha-nova-123', confirmarSenha: 'senha-nova-123' });
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('senha_atual_incorreta');
+  });
+
+  test('rejeita quando a nova senha e a confirmação não coincidem', async () => {
+    const repositorio = criarRepositorioFalso();
+    const service = new UsuarioService(repositorio);
+    const { token } = await service.criar({ nome: 'Rafael', email: 'rafael@prumo.local', perfil: 'trabalhador' });
+    await service.definirSenha(token, 'senha-antiga');
+
+    const resultado = await service.trocarSenha(1, { senhaAtual: 'senha-antiga', novaSenha: 'senha-nova-123', confirmarSenha: 'outra-coisa' });
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('senha_invalida');
+  });
+
+  test('rejeita nova senha curta demais', async () => {
+    const repositorio = criarRepositorioFalso();
+    const service = new UsuarioService(repositorio);
+    const { token } = await service.criar({ nome: 'Rafael', email: 'rafael@prumo.local', perfil: 'trabalhador' });
+    await service.definirSenha(token, 'senha-antiga');
+
+    const resultado = await service.trocarSenha(1, { senhaAtual: 'senha-antiga', novaSenha: 'curta', confirmarSenha: 'curta' });
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('senha_invalida');
+  });
+
+  test('rejeita usuário sem senha definida ainda (conta criada pelo administrador)', async () => {
+    const repositorio = criarRepositorioFalso([{ id: 1, nome: 'Rafael', email: 'rafael@prumo.local', senha_hash: null }]);
+    const service = new UsuarioService(repositorio);
+
+    const resultado = await service.trocarSenha(1, { senhaAtual: 'qualquer', novaSenha: 'senha-nova-123', confirmarSenha: 'senha-nova-123' });
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('nao_encontrado');
+  });
+});
+
+describe('UsuarioService.atualizarFoto', () => {
+  test('salva a URL da foto', async () => {
+    const repositorio = criarRepositorioFalso([{ id: 1, nome: 'Rafael' }]);
+    const service = new UsuarioService(repositorio);
+
+    const resultado = await service.atualizarFoto(1, '/uploads/avatars/usuario-1-123.jpg');
+
+    expect(resultado.sucesso).toBe(true);
+    expect(repositorio.estadoAtual()[0].foto_url).toBe('/uploads/avatars/usuario-1-123.jpg');
   });
 });
