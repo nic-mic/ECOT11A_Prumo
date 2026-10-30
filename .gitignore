@@ -23,3 +23,6 @@ coverage/
 CLAUDE.md
 DESIGN.md
 .claude/
+
+# graphify (grafo de conhecimento gerado localmente)
+graphify-out/
