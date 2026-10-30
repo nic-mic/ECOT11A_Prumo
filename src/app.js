@@ -6,6 +6,7 @@ const authRoutes = require('./routes/authRoutes');
 const painelRoutes = require('./routes/painelRoutes');
 const usuarioRoutes = require('./routes/usuarioRoutes');
 const obraRoutes = require('./routes/obraRoutes');
+const almoxarifadoRoutes = require('./routes/almoxarifadoRoutes');
 const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
 const { formatarDataBR } = require('./utils/data');
@@ -43,6 +44,7 @@ app.use('/', authRoutes);
 app.use('/', definicaoSenhaRoutes);
 app.use('/usuarios', usuarioRoutes);
 app.use('/obras', obraRoutes);
+app.use('/almoxarifado', almoxarifadoRoutes);
 app.use('/', painelRoutes);
 
 module.exports = app;

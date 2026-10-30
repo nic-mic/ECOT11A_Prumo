@@ -1,0 +1,110 @@
+class MaterialService {
+  constructor(materialRepository, movimentacaoRepository, obraRepository) {
+    this.materialRepository = materialRepository;
+    this.movimentacaoRepository = movimentacaoRepository;
+    this.obraRepository = obraRepository;
+  }
+
+  async listarTodos() {
+    return this.materialRepository.listarTodos();
+  }
+
+  async buscarPorId(id) {
+    return this.materialRepository.buscarPorId(id);
+  }
+
+  async criar({ codigo, nome, categoria, unidade, quantidade, quantidadeMinima }) {
+    const erro = this.validarDados({ codigo, nome, unidade });
+    if (erro) {
+      return { sucesso: false, motivo: erro };
+    }
+
+    const existente = await this.materialRepository.buscarPorCodigo(codigo);
+    if (existente) {
+      return { sucesso: false, motivo: 'codigo_em_uso' };
+    }
+
+    const criado = await this.materialRepository.criar({
+      codigo,
+      nome,
+      categoria,
+      unidade,
+      quantidade: quantidade || 0,
+      quantidadeMinima: quantidadeMinima || 0,
+    });
+    return { sucesso: true, material: criado };
+  }
+
+  async atualizar(id, { codigo, nome, categoria, unidade, quantidadeMinima }) {
+    const erro = this.validarDados({ codigo, nome, unidade });
+    if (erro) {
+      return { sucesso: false, motivo: erro };
+    }
+
+    const existente = await this.materialRepository.buscarPorCodigo(codigo);
+    if (existente && existente.id !== id) {
+      return { sucesso: false, motivo: 'codigo_em_uso' };
+    }
+
+    const atualizado = await this.materialRepository.atualizar(id, { codigo, nome, categoria, unidade, quantidadeMinima });
+    if (!atualizado) {
+      return { sucesso: false, motivo: 'nao_encontrado' };
+    }
+
+    return { sucesso: true };
+  }
+
+  // RN: entrada é genérica (chegou no almoxarifado); saída sempre consome de
+  // uma obra específica e nunca pode deixar o estoque negativo.
+  async registrarMovimentacao({ materialId, usuarioId, tipo, quantidade, obraId }) {
+    if (!['entrada', 'saida'].includes(tipo)) {
+      return { sucesso: false, motivo: 'tipo_invalido' };
+    }
+
+    const quantidadeNumero = Number(quantidade);
+    if (!Number.isInteger(quantidadeNumero) || quantidadeNumero <= 0) {
+      return { sucesso: false, motivo: 'quantidade_invalida' };
+    }
+
+    const material = await this.materialRepository.buscarPorId(materialId);
+    if (!material) {
+      return { sucesso: false, motivo: 'material_nao_encontrado' };
+    }
+
+    if (tipo === 'saida') {
+      if (!obraId) {
+        return { sucesso: false, motivo: 'obra_obrigatoria' };
+      }
+
+      const obra = await this.obraRepository.buscarPorId(obraId);
+      if (!obra) {
+        return { sucesso: false, motivo: 'obra_nao_encontrada' };
+      }
+
+      if (quantidadeNumero > material.quantidade) {
+        return { sucesso: false, motivo: 'estoque_insuficiente' };
+      }
+    }
+
+    const delta = tipo === 'entrada' ? quantidadeNumero : -quantidadeNumero;
+    await this.materialRepository.ajustarEstoque(materialId, delta);
+    await this.movimentacaoRepository.criar({
+      materialId,
+      usuarioId,
+      tipo,
+      quantidade: quantidadeNumero,
+      obraId: tipo === 'saida' ? obraId : null,
+    });
+
+    return { sucesso: true };
+  }
+
+  validarDados({ codigo, nome, unidade }) {
+    if (!codigo || !nome || !unidade) {
+      return 'campos_obrigatorios';
+    }
+    return null;
+  }
+}
+
+module.exports = MaterialService;

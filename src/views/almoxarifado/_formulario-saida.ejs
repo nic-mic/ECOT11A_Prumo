@@ -1,0 +1,25 @@
+<form method="POST" action="/almoxarifado/<%= material.id %>/movimentacoes" novalidate>
+  <input type="hidden" name="tipo" value="saida" />
+
+  <p class="campo-ajuda">Saída de <strong><%= material.nome %></strong> pra uma obra — estoque atual: <%= material.quantidade %> <%= material.unidade %>.</p>
+
+  <div class="campo">
+    <label for="saida-obra-<%= material.id %>">Obra</label>
+    <select id="saida-obra-<%= material.id %>" name="obraId" required>
+      <option value="">Selecione a obra</option>
+      <% obras.forEach((obra) => { %>
+      <option value="<%= obra.id %>"><%= obra.nome %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="saida-quantidade-<%= material.id %>">Quantidade (<%= material.unidade %>)</label>
+    <input type="number" id="saida-quantidade-<%= material.id %>" name="quantidade" min="1" max="<%= material.quantidade %>" required />
+  </div>
+
+  <div class="campo-acoes">
+    <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
+    <button type="submit" class="botao botao-primario">Registrar saída</button>
+  </div>
+</form>

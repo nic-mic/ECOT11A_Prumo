@@ -43,7 +43,10 @@ CREATE TABLE IF NOT EXISTS etapas (
 
 CREATE TABLE IF NOT EXISTS materiais (
     id SERIAL PRIMARY KEY,
+    codigo VARCHAR(30) NOT NULL UNIQUE,
     nome VARCHAR(160) NOT NULL,
+    categoria VARCHAR(60),
+    unidade VARCHAR(20) NOT NULL,
     quantidade INTEGER NOT NULL DEFAULT 0,
     quantidade_minima INTEGER NOT NULL DEFAULT 0,
     criado_em TIMESTAMP NOT NULL DEFAULT now()
@@ -53,6 +56,10 @@ CREATE TABLE IF NOT EXISTS movimentacoes_estoque (
     id SERIAL PRIMARY KEY,
     material_id INTEGER NOT NULL REFERENCES materiais(id) ON DELETE CASCADE,
     usuario_id INTEGER NOT NULL REFERENCES usuarios(id),
+    -- NULL pra entrada (chegada genérica no almoxarifado); obrigatório pra
+    -- saída, já que toda saída é consumo de uma obra específica (validado
+    -- na service, não aqui, pra poder dar uma mensagem clara).
+    obra_id INTEGER REFERENCES obras(id),
     tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('entrada', 'saida')),
     quantidade INTEGER NOT NULL CHECK (quantidade > 0),
     criado_em TIMESTAMP NOT NULL DEFAULT now()

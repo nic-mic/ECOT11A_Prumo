@@ -1,0 +1,40 @@
+<% if (modalErro) { %>
+<div class="alerta alerta-erro" role="alert"><span><%= modalErro %></span></div>
+<% } %>
+
+<form method="POST" action="/almoxarifado" novalidate>
+  <div class="campo">
+    <label for="novo-material-codigo">Código</label>
+    <input type="text" id="novo-material-codigo" name="codigo" value="<%= modalDados.codigo || '' %>" placeholder="MAT-0001" required />
+  </div>
+
+  <div class="campo">
+    <label for="novo-material-nome">Nome</label>
+    <input type="text" id="novo-material-nome" name="nome" value="<%= modalDados.nome || '' %>" required />
+  </div>
+
+  <div class="campo">
+    <label for="novo-material-categoria">Categoria</label>
+    <input type="text" id="novo-material-categoria" name="categoria" value="<%= modalDados.categoria || '' %>" placeholder="Ex: Cimento, Aço, Hidráulica" />
+  </div>
+
+  <div class="campo">
+    <label for="novo-material-unidade">Unidade</label>
+    <input type="text" id="novo-material-unidade" name="unidade" value="<%= modalDados.unidade || '' %>" placeholder="sacos, m³, un" required />
+  </div>
+
+  <div class="campo">
+    <label for="novo-material-quantidade">Estoque inicial</label>
+    <input type="number" id="novo-material-quantidade" name="quantidade" min="0" value="<%= modalDados.quantidade || 0 %>" />
+  </div>
+
+  <div class="campo">
+    <label for="novo-material-minimo">Estoque mínimo</label>
+    <input type="number" id="novo-material-minimo" name="quantidadeMinima" min="0" value="<%= modalDados.quantidadeMinima || 0 %>" />
+  </div>
+
+  <div class="campo-acoes">
+    <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
+    <button type="submit" class="botao botao-primario">Cadastrar material</button>
+  </div>
+</form>

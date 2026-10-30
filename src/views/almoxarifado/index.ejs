@@ -6,7 +6,11 @@
     <%- include('../partials/sidebar') %>
 
     <main class="app-conteudo">
-      <%- include('../partials/cabecalho-pagina', { titulo: 'Almoxarifado', acaoTexto: '+ Registrar movimentação', acaoHref: '#' }) %>
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Almoxarifado', acaoTexto: '+ Novo material', acaoModalAlvo: 'modal-novo-material' }) %>
+
+      <% if (erro) { %>
+      <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
+      <% } %>
 
       <div class="kpi-grid">
         <div class="card kpi-card">
@@ -39,6 +43,9 @@
           </label>
         </div>
 
+        <% if (materiais.length === 0) { %>
+        <p class="texto-vazio">Nenhum material cadastrado ainda. Clique em "+ Novo material" pra começar.</p>
+        <% } else { %>
         <div class="tabela-wrap">
           <table class="tabela">
             <thead>
@@ -57,16 +64,17 @@
               <tr>
                 <td class="mono"><%= material.codigo %></td>
                 <td><%= material.nome %></td>
-                <td><%= material.categoria %></td>
+                <td><%= material.categoria || '—' %></td>
                 <td class="mono"><%= material.quantidade %> <%= material.unidade %></td>
-                <td class="mono"><%= material.quantidadeMinima %> <%= material.unidade %></td>
+                <td class="mono"><%= material.quantidade_minima %> <%= material.unidade %></td>
                 <td>
                   <span class="etiqueta <%= statusLabel[material.status].classe %>"><%= statusLabel[material.status].texto %></span>
                 </td>
                 <td>
                   <div class="tabela-acoes">
-                    <button type="button" class="botao botao-secundario botao-compacto">Entrada</button>
-                    <button type="button" class="botao botao-secundario botao-compacto">Saída</button>
+                    <button type="button" class="botao botao-secundario botao-compacto" data-abre-modal="modal-entrada-<%= material.id %>">Entrada</button>
+                    <button type="button" class="botao botao-secundario botao-compacto" data-abre-modal="modal-saida-<%= material.id %>">Saída</button>
+                    <button type="button" class="botao botao-secundario botao-compacto" data-abre-modal="modal-editar-material-<%= material.id %>">Editar</button>
                   </div>
                 </td>
               </tr>
@@ -74,10 +82,51 @@
             </tbody>
           </table>
         </div>
+        <% } %>
       </div>
     </main>
   </div>
 
+  <%- include('../partials/modal', {
+    id: 'modal-novo-material',
+    titulo: 'Novo material',
+    corpo: '../almoxarifado/_formulario-novo',
+    corpoDados: { modalErro, modalDados }
+  }) %>
+
+  <% materiais.forEach((material) => { %>
+  <%- include('../partials/modal', {
+    id: 'modal-editar-material-' + material.id,
+    titulo: 'Editar material',
+    corpo: '../almoxarifado/_formulario-editar',
+    corpoDados: { material }
+  }) %>
+  <%- include('../partials/modal', {
+    id: 'modal-entrada-' + material.id,
+    titulo: 'Registrar entrada',
+    corpo: '../almoxarifado/_formulario-entrada',
+    corpoDados: { material }
+  }) %>
+  <%- include('../partials/modal', {
+    id: 'modal-saida-' + material.id,
+    titulo: 'Registrar saída',
+    corpo: '../almoxarifado/_formulario-saida',
+    corpoDados: { material, obras }
+  }) %>
+  <% }) %>
+
   <script src="/js/abas-secundarias.js"></script>
+  <script src="/js/modal.js"></script>
+  <% if (modalErro) { %>
+  <script>
+    document.getElementById('modal-novo-material').showModal();
+  </script>
+  <% } %>
+  <% if (modalAberto) { %>
+  <script>
+    var modalAlvo = document.getElementById('<%= modalAberto %>');
+    if (modalAlvo) modalAlvo.showModal();
+  </script>
+  <% } %>
 </body>
 </html>

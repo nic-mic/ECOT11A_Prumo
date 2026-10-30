@@ -1,0 +1,15 @@
+<form method="POST" action="/almoxarifado/<%= material.id %>/movimentacoes" novalidate>
+  <input type="hidden" name="tipo" value="entrada" />
+
+  <p class="campo-ajuda">Chegada de <strong><%= material.nome %></strong> no almoxarifado — estoque atual: <%= material.quantidade %> <%= material.unidade %>.</p>
+
+  <div class="campo">
+    <label for="entrada-quantidade-<%= material.id %>">Quantidade (<%= material.unidade %>)</label>
+    <input type="number" id="entrada-quantidade-<%= material.id %>" name="quantidade" min="1" required autofocus />
+  </div>
+
+  <div class="campo-acoes">
+    <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
+    <button type="submit" class="botao botao-primario">Registrar entrada</button>
+  </div>
+</form>
