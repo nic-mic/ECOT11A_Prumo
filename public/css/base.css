@@ -657,7 +657,7 @@ dialog.modal::backdrop {
 
 .divisor-perfil {
   border: none;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--divisor-destaque);
   margin: 24px 0;
 }
 
@@ -670,6 +670,41 @@ dialog.modal::backdrop {
 
 .campo-upload-foto {
   cursor: pointer;
+}
+
+/* Controle segmentado (ex: tema claro/escuro/sistema em Configurações) —
+   mesma linha reta/sem sombra do resto, só que como grupo de opção única. */
+.opcoes-tema {
+  display: inline-flex;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.opcao-tema {
+  padding: 8px 20px;
+  background: var(--surface);
+  color: var(--text);
+  border: none;
+  border-right: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.opcao-tema:last-child {
+  border-right: none;
+}
+
+.opcao-tema:hover {
+  background: var(--surface-2);
+}
+
+.opcao-tema-ativa,
+.opcao-tema-ativa:hover {
+  background: var(--primary);
+  color: #fff;
 }
 
 .sidebar-usuario-info {

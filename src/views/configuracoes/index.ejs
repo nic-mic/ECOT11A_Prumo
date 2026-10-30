@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('../partials/head', { titulo: 'Configurações' }) %>
+<body>
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <main class="app-conteudo">
+      <%- include('../partials/cabecalho-pagina', { titulo: 'Configurações' }) %>
+
+      <div class="card card-perfil">
+        <section class="secao-perfil">
+          <h2 class="secao-perfil-titulo">Aparência</h2>
+          <p class="campo-ajuda">Escolha como o Prumo aparece nesse navegador.</p>
+
+          <div class="opcoes-tema" role="group" aria-label="Tema">
+            <button type="button" class="opcao-tema" data-tema-opcao="light">Claro</button>
+            <button type="button" class="opcao-tema" data-tema-opcao="dark">Escuro</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/tema.js"></script>
+</body>
+</html>

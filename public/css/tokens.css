@@ -16,6 +16,7 @@
   --danger: #FF6B6B;
   --success: #3DD68C;
   --warning: #FFC53D;
+  --divisor-destaque: var(--border);
 }
 
 :root[data-theme="light"] {
@@ -35,4 +36,7 @@
   --danger: #C92A2A;
   --success: #1B7F4B;
   --warning: #9A5B00;
+  /* Tema claro ganha divisórias em azul (--primary) em vez do cinza
+     padrão — dá mais identidade sem sair do design system. */
+  --divisor-destaque: var(--primary);
 }
