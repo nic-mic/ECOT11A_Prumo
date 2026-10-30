@@ -10,6 +10,7 @@ function getObras(req, res) {
       todas: obras.length,
       andamento: obras.filter((o) => ['andamento', 'atencao', 'atrasada'].includes(o.status)).length,
       planejadas: obras.filter((o) => o.status === 'planejada').length,
+      atrasadas: obras.filter((o) => o.status === 'atrasada').length,
     },
   });
 }

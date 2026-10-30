@@ -21,10 +21,7 @@ function getDashboard(req, res) {
     kpis: {
       obrasEmAndamento: obrasEmAndamento.length,
       materiaisComAlerta: materiaisComAlerta.length,
-      obrasAtrasadas: obras.filter((o) => o.status === 'atrasada').length,
-      obrasPlanejadas: obras.filter((o) => o.status === 'planejada').length,
-      usuariosCadastrados: usuariosMock.length,
-      usuariosBloqueados: usuariosMock.filter((u) => u.situacao === 'bloqueado').length,
+      funcionariosAtivos: usuariosMock.filter((u) => u.situacao === 'ativo').length,
     },
     obras: obrasEmAndamento.slice(0, 5),
     materiaisComAlerta: materiaisComAlerta.slice(0, 4),

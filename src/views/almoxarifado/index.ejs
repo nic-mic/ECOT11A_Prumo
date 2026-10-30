@@ -9,21 +9,17 @@
       <%- include('../partials/cabecalho-pagina', { titulo: 'Almoxarifado', acaoTexto: '+ Registrar movimentação', acaoHref: '#' }) %>
 
       <div class="kpi-grid">
-        <div class="card">
+        <div class="card kpi-card">
           <p class="kpi-rotulo">Itens cadastrados</p>
           <p class="kpi-valor"><%= totais.cadastrados %></p>
         </div>
-        <div class="card">
+        <div class="card kpi-card">
           <p class="kpi-rotulo">Abaixo do mínimo</p>
           <p class="kpi-valor"><%= totais.estoqueBaixo %></p>
-          <p class="kpi-nota atencao">Repor em breve</p>
         </div>
-        <div class="card">
+        <div class="card kpi-card">
           <p class="kpi-rotulo">Sem estoque</p>
           <p class="kpi-valor"><%= totais.semEstoque %></p>
-          <p class="kpi-nota <%= totais.semEstoque > 0 ? 'erro' : '' %>">
-            <%= totais.semEstoque > 0 ? 'Saída bloqueada' : 'Tudo disponível' %>
-          </p>
         </div>
       </div>
 

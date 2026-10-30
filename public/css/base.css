@@ -50,13 +50,19 @@ button {
   background-size: 32px 32px;
 }
 
-/* Botões */
+/* Botões — também usado em <a> (ex: "+ Nova obra"), por isso display:flex
+   (senão height não tem efeito num link, que é inline por padrão) e
+   text-decoration:none (senão herda o sublinhado padrão de link). */
 .botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 40px;
   padding: 0 16px;
   border-radius: 2px;
   border: 1px solid transparent;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -533,6 +539,12 @@ button {
 .kpi-card {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.kpi-card .kpi-rotulo {
+  justify-content: center;
 }
 
 .kpi-rotulo {
@@ -554,24 +566,6 @@ button {
   font-weight: 500;
   color: var(--text);
   margin-top: 4px;
-}
-
-.kpi-nota {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-top: auto;
-  padding-top: 4px;
-}
-
-.kpi-nota.atencao {
-  color: var(--warning);
-}
-
-.kpi-nota.erro {
-  color: var(--danger);
 }
 
 /* Barra de ferramentas (abas + busca) */
@@ -722,12 +716,14 @@ button {
   border-color: var(--primary);
 }
 
-/* Dashboard: grade principal + coluna lateral */
+/* Dashboard: grade principal + coluna lateral. Sem align-items:start de
+   propósito — a coluna lateral estica (stretch, o padrão do grid) até a
+   altura da tabela de obras, e o space-between dela empurra o último
+   card (Estoque crítico) até encostar na linha final da tabela. */
 .grade-dashboard {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 24px;
-  align-items: start;
 }
 
 @media (max-width: 1100px) {
@@ -869,5 +865,6 @@ button {
 .coluna-lateral-dashboard {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 24px;
 }
