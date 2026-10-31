@@ -1,0 +1,10 @@
+<%# Corpo genérico de modal de confirmação de exclusão, pra usar dentro do
+    partial '../partials/modal'. Quem chama passa: mensagem (texto de aviso)
+    e formAction (rota do POST que efetiva a exclusão). %>
+<p class="modal-descricao"><%= mensagem %></p>
+<form method="POST" action="<%= formAction %>">
+  <div class="campo-acoes">
+    <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
+    <button type="submit" class="botao botao-perigo">Excluir</button>
+  </div>
+</form>

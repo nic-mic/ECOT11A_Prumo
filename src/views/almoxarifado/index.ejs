@@ -113,6 +113,15 @@
     corpo: '../almoxarifado/_formulario-saida',
     corpoDados: { material, obras }
   }) %>
+  <%- include('../partials/modal', {
+    id: 'modal-excluir-material-' + material.id,
+    titulo: 'Excluir material',
+    corpo: '../partials/_confirmacao-exclusao',
+    corpoDados: {
+      mensagem: 'Tem certeza que deseja excluir "' + material.nome + '"? Essa ação não pode ser desfeita e remove também o histórico de movimentações desse material.',
+      formAction: '/almoxarifado/' + material.id + '/excluir'
+    }
+  }) %>
   <% }) %>
 
   <script src="/js/abas-secundarias.js"></script>

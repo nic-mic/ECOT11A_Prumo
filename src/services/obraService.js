@@ -68,6 +68,26 @@ class ObraService {
     return { sucesso: true };
   }
 
+  async excluir(id) {
+    const obra = await this.obraRepository.buscarPorId(id);
+    if (!obra) {
+      return { sucesso: false, motivo: 'nao_encontrada' };
+    }
+
+    try {
+      await this.obraRepository.excluir(id);
+    } catch (erro) {
+      // 23503 = violação de chave estrangeira (ex: obra com saída de
+      // material registrada no almoxarifado) — não dá pra excluir.
+      if (erro.code === '23503') {
+        return { sucesso: false, motivo: 'obra_possui_movimentacoes' };
+      }
+      throw erro;
+    }
+
+    return { sucesso: true };
+  }
+
   validarDados({ nome, estado, dataInicio, dataFim }) {
     if (!nome) {
       return 'nome_obrigatorio';

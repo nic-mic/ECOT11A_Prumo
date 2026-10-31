@@ -109,4 +109,16 @@ async function postMovimentacao(req, res) {
   res.redirect('/almoxarifado');
 }
 
-module.exports = { getAlmoxarifado, postCriar, postAtualizar, postMovimentacao };
+async function postExcluir(req, res) {
+  const id = Number(req.params.id);
+  const resultado = await materialService.excluir(id);
+
+  if (!resultado.sucesso) {
+    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível excluir o material.';
+    return res.redirect(`/almoxarifado?erro=${encodeURIComponent(mensagem)}`);
+  }
+
+  res.redirect('/almoxarifado');
+}
+
+module.exports = { getAlmoxarifado, postCriar, postAtualizar, postExcluir, postMovimentacao };

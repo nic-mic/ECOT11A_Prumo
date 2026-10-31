@@ -51,6 +51,10 @@ const obraRepository = {
   async atualizarStatus(id, status) {
     await pool.query('UPDATE obras SET status = $1 WHERE id = $2', [status, id]);
   },
+
+  async excluir(id) {
+    await pool.query('DELETE FROM obras WHERE id = $1', [id]);
+  },
 };
 
 module.exports = obraRepository;

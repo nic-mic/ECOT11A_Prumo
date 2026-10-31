@@ -96,6 +96,15 @@ button {
   border-color: var(--primary-hover);
 }
 
+.botao-perigo {
+  background: var(--danger);
+  color: #fff;
+}
+
+.botao-perigo:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
 /* Campos de formulário */
 .campo {
   display: flex;
@@ -180,6 +189,33 @@ button {
   display: flex;
   gap: 12px;
   margin-top: 24px;
+}
+
+/* Variante com o botão de excluir separado dos demais (ver edição de
+   material no Almoxarifado). */
+.campo-acoes-exclusao {
+  justify-content: space-between;
+}
+
+.campo-acoes-exclusao .botoes-direita {
+  display: flex;
+  gap: 12px;
+}
+
+/* Bloco de ação destrutiva no fim de um formulário de edição (ver
+   detalhe de obra). */
+.zona-perigo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.zona-perigo p {
+  margin: 4px 0 0;
 }
 
 .card-formulario {

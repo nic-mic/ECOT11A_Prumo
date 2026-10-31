@@ -161,11 +161,30 @@
               <button type="submit" class="botao botao-primario">Salvar alterações</button>
             </div>
           </form>
+
+          <div class="zona-perigo">
+            <div>
+              <strong>Excluir obra</strong>
+              <p class="campo-ajuda">Remove a obra e as etapas cadastradas. Essa ação não pode ser desfeita.</p>
+            </div>
+            <button type="button" class="botao botao-perigo" data-abre-modal="modal-excluir-obra">Excluir obra</button>
+          </div>
         </div>
       </div>
     </main>
   </div>
 
+  <%- include('../partials/modal', {
+    id: 'modal-excluir-obra',
+    titulo: 'Excluir obra',
+    corpo: '../partials/_confirmacao-exclusao',
+    corpoDados: {
+      mensagem: 'Tem certeza que deseja excluir a obra "' + obra.nome + '"? Essa ação não pode ser desfeita e remove também as etapas cadastradas.',
+      formAction: '/obras/' + obra.id + '/excluir'
+    }
+  }) %>
+
   <script src="/js/auto-submit.js"></script>
+  <script src="/js/modal.js"></script>
 </body>
 </html>

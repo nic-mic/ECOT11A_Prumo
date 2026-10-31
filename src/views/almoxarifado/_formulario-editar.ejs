@@ -27,8 +27,11 @@
     <span class="campo-ajuda">A quantidade em estoque (<%= material.quantidade %> <%= material.unidade %>) só muda por entrada/saída.</span>
   </div>
 
-  <div class="campo-acoes">
-    <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
-    <button type="submit" class="botao botao-primario">Salvar alterações</button>
+  <div class="campo-acoes campo-acoes-exclusao">
+    <button type="button" class="botao botao-perigo" data-abre-modal="modal-excluir-material-<%= material.id %>">Excluir</button>
+    <div class="botoes-direita">
+      <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
+      <button type="submit" class="botao botao-primario">Salvar alterações</button>
+    </div>
   </div>
 </form>
