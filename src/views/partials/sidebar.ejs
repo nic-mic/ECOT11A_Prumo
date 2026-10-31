@@ -63,24 +63,6 @@
   </nav>
 
   <div class="sidebar-rodape">
-    <a href="/configuracoes" class="sidebar-item <%= paginaAtiva === 'configuracoes' ? 'sidebar-item-ativo' : '' %>">
-      <svg class="sidebar-icone" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
-        <circle cx="9" cy="9" r="5"/>
-        <circle cx="9" cy="9" r="1.6"/>
-        <g fill="currentColor" stroke="none">
-          <rect x="7.9" y="0.6" width="2.2" height="2.6" rx="0.5"/>
-          <rect x="7.9" y="0.6" width="2.2" height="2.6" rx="0.5" transform="rotate(45 9 9)"/>
-          <rect x="7.9" y="0.6" width="2.2" height="2.6" rx="0.5" transform="rotate(90 9 9)"/>
-          <rect x="7.9" y="0.6" width="2.2" height="2.6" rx="0.5" transform="rotate(135 9 9)"/>
-          <rect x="7.9" y="0.6" width="2.2" height="2.6" rx="0.5" transform="rotate(180 9 9)"/>
-          <rect x="7.9" y="0.6" width="2.2" height="2.6" rx="0.5" transform="rotate(225 9 9)"/>
-          <rect x="7.9" y="0.6" width="2.2" height="2.6" rx="0.5" transform="rotate(270 9 9)"/>
-          <rect x="7.9" y="0.6" width="2.2" height="2.6" rx="0.5" transform="rotate(315 9 9)"/>
-        </g>
-      </svg>
-      Configurações
-    </a>
-
     <div class="sidebar-usuario">
       <a href="/perfil" class="sidebar-usuario-link">
         <% if (usuarioAtual.fotoUrl) { %>
