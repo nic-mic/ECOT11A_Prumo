@@ -18,6 +18,7 @@ const MENSAGEM_POR_MOTIVO = {
   obra_nao_encontrada: 'Obra não encontrada.',
   obra_concluida: 'Essa obra já foi concluída — não recebe novas etapas.',
   nao_encontrada: 'Obra não encontrada.',
+  obra_possui_movimentacoes: 'Essa obra tem movimentações de estoque vinculadas — não é possível excluir.',
 };
 
 function calcularTotais(obras) {
@@ -134,11 +135,24 @@ async function postAtualizarEtapaResponsavel(req, res) {
   res.redirect(`/obras/${obraId}`);
 }
 
+async function postExcluir(req, res) {
+  const id = Number(req.params.id);
+  const resultado = await obraService.excluir(id);
+
+  if (!resultado.sucesso) {
+    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível excluir a obra.';
+    return res.redirect(`/obras/${id}?erro=${encodeURIComponent(mensagem)}`);
+  }
+
+  res.redirect('/obras');
+}
+
 module.exports = {
   getObras,
   postCriar,
   getDetalhe,
   postAtualizar,
+  postExcluir,
   postCriarEtapa,
   postAtualizarEtapaStatus,
   postAtualizarEtapaResponsavel,

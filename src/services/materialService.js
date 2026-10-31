@@ -99,6 +99,17 @@ class MaterialService {
     return { sucesso: true };
   }
 
+  async excluir(id) {
+    const material = await this.materialRepository.buscarPorId(id);
+    if (!material) {
+      return { sucesso: false, motivo: 'nao_encontrado' };
+    }
+
+    // Movimentações do material saem junto (ON DELETE CASCADE no schema).
+    await this.materialRepository.excluir(id);
+    return { sucesso: true };
+  }
+
   validarDados({ codigo, nome, unidade }) {
     if (!codigo || !nome || !unidade) {
       return 'campos_obrigatorios';

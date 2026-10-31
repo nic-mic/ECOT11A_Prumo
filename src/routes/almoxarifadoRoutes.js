@@ -13,6 +13,7 @@ router.use(requireAuth, requireRole('administrador', 'almoxarife'));
 router.get('/', almoxarifadoController.getAlmoxarifado);
 router.post('/', almoxarifadoController.postCriar);
 router.post('/:id', almoxarifadoController.postAtualizar);
+router.post('/:id/excluir', almoxarifadoController.postExcluir);
 router.post('/:id/movimentacoes', almoxarifadoController.postMovimentacao);
 
 module.exports = router;

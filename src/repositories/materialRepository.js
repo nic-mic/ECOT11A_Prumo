@@ -47,6 +47,10 @@ const materialRepository = {
     );
     return rows[0];
   },
+
+  async excluir(id) {
+    await pool.query('DELETE FROM materiais WHERE id = $1', [id]);
+  },
 };
 
 module.exports = materialRepository;

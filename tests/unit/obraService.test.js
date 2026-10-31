@@ -33,6 +33,10 @@ function criarObraRepositorioFalso(obrasIniciais = []) {
       Object.assign(obra, { nome, endereco, status, data_inicio: dataInicio, data_fim: dataFim });
       return { id };
     },
+    async excluir(id) {
+      const indice = obras.findIndex((o) => o.id === id);
+      if (indice !== -1) obras.splice(indice, 1);
+    },
     estadoAtual: () => obras,
   };
 }
@@ -127,5 +131,41 @@ describe('ObraService.atualizar', () => {
     const resultado = await service.atualizar(1, { nome: 'Obra X', status: 'concluida' });
 
     expect(resultado.sucesso).toBe(true);
+  });
+});
+
+describe('ObraService.excluir', () => {
+  test('remove a obra cadastrada', async () => {
+    const obraRepositorio = criarObraRepositorioFalso([{ id: 1, nome: 'Obra X', status: 'planejada' }]);
+    const service = new ObraService(obraRepositorio, criarEtapaRepositorioFalso());
+
+    const resultado = await service.excluir(1);
+
+    expect(resultado.sucesso).toBe(true);
+    expect(obraRepositorio.estadoAtual()).toHaveLength(0);
+  });
+
+  test('rejeita excluir obra inexistente', async () => {
+    const service = new ObraService(criarObraRepositorioFalso(), criarEtapaRepositorioFalso());
+
+    const resultado = await service.excluir(999);
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('nao_encontrada');
+  });
+
+  test('bloqueia excluir obra com movimentações de estoque vinculadas', async () => {
+    const obraRepositorio = criarObraRepositorioFalso([{ id: 1, nome: 'Obra X', status: 'andamento' }]);
+    obraRepositorio.excluir = async () => {
+      const erro = new Error('update or delete on table "obras" violates foreign key constraint');
+      erro.code = '23503';
+      throw erro;
+    };
+    const service = new ObraService(obraRepositorio, criarEtapaRepositorioFalso());
+
+    const resultado = await service.excluir(1);
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('obra_possui_movimentacoes');
   });
 });

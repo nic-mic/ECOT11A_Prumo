@@ -39,6 +39,10 @@ function criarMaterialRepositorioFalso(materiaisIniciais = []) {
       if (material) material.quantidade += delta;
       return material;
     },
+    async excluir(id) {
+      const indice = materiais.findIndex((m) => m.id === id);
+      if (indice !== -1) materiais.splice(indice, 1);
+    },
     estadoAtual: () => materiais,
   };
 }
@@ -221,5 +225,26 @@ describe('MaterialService.registrarMovimentacao', () => {
     const resultado = await service.registrarMovimentacao({ materialId: 999, usuarioId: 9, tipo: 'entrada', quantidade: 5 });
 
     expect(resultado.motivo).toBe('material_nao_encontrado');
+  });
+});
+
+describe('MaterialService.excluir', () => {
+  test('remove o material cadastrado', async () => {
+    const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+
+    const resultado = await service.excluir(1);
+
+    expect(resultado.sucesso).toBe(true);
+    expect(materialRepositorio.estadoAtual()).toHaveLength(0);
+  });
+
+  test('rejeita excluir material inexistente', async () => {
+    const service = new MaterialService(criarMaterialRepositorioFalso(), criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+
+    const resultado = await service.excluir(999);
+
+    expect(resultado.sucesso).toBe(false);
+    expect(resultado.motivo).toBe('nao_encontrado');
   });
 });
