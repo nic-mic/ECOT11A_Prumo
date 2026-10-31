@@ -30,7 +30,6 @@
               Trocar foto
               <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" data-auto-submit hidden />
             </label>
-            <span class="campo-ajuda">JPG, PNG ou WEBP, até 2MB.</span>
           </form>
         </section>
 
@@ -63,8 +62,6 @@
                 <input type="date" id="perfil-admissao" name="dataAdmissao" value="<%= usuario.data_admissao || '' %>" />
               </div>
             </div>
-            <p class="campo-ajuda campo-ajuda-bloco">Só um administrador pode alterar seu perfil, pelo painel de Usuários.</p>
-
             <div class="campo-acoes">
               <button type="submit" class="botao botao-primario">Salvar alterações</button>
             </div>
@@ -74,10 +71,7 @@
         <hr class="divisor-perfil" />
 
         <section class="secao-perfil secao-perfil-linha">
-          <div>
-            <h2 class="secao-perfil-titulo">Senha</h2>
-            <p class="campo-ajuda">Troque periodicamente pra manter sua conta segura.</p>
-          </div>
+          <h2 class="secao-perfil-titulo">Senha</h2>
           <button type="button" class="botao botao-secundario" data-abre-modal="modal-trocar-senha">Trocar senha</button>
         </section>
 
@@ -85,7 +79,6 @@
 
         <section class="secao-perfil">
           <h2 class="secao-perfil-titulo">Aparência</h2>
-          <p class="campo-ajuda">Escolha como o Prumo aparece nesse navegador.</p>
 
           <div class="opcoes-tema" role="group" aria-label="Tema">
             <button type="button" class="opcao-tema" data-tema-opcao="light">Claro</button>
