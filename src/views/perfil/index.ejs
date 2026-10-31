@@ -80,6 +80,18 @@
           </div>
           <button type="button" class="botao botao-secundario" data-abre-modal="modal-trocar-senha">Trocar senha</button>
         </section>
+
+        <hr class="divisor-perfil" />
+
+        <section class="secao-perfil">
+          <h2 class="secao-perfil-titulo">Aparência</h2>
+          <p class="campo-ajuda">Escolha como o Prumo aparece nesse navegador.</p>
+
+          <div class="opcoes-tema" role="group" aria-label="Tema">
+            <button type="button" class="opcao-tema" data-tema-opcao="light">Claro</button>
+            <button type="button" class="opcao-tema" data-tema-opcao="dark">Escuro</button>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -93,6 +105,7 @@
 
   <script src="/js/auto-submit.js"></script>
   <script src="/js/modal.js"></script>
+  <script src="/js/tema.js"></script>
   <% if (erroSenha) { %>
   <script>
     document.getElementById('modal-trocar-senha').showModal();
