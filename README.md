@@ -9,6 +9,9 @@
 | **Instituição** | Universidade Federal de Itajubá (UNIFEI) |
 | **Professor** | Edvard |
 
+**🔗 Aplicação online: https://prumo-7hxv.onrender.com**
+Entre com uma conta de demonstração — `carla@prumo.local` (Almoxarife) ou `joao@prumo.local` (Trabalhador de Campo), senha `prumo2026`. No plano gratuito do Render o serviço "dorme" sem uso: o primeiro acesso pode levar até um minuto.
+
 ![Painel do Prumo](docs/telas/02-painel.png)
 
 ---
@@ -113,7 +116,7 @@ Acesse **http://localhost:3000**.
 
 | Perfil | E-mail | Senha |
 |---|---|---|
-| Administrador | `admin@prumo.local` | `admin123` *(só no ambiente local)* |
+| Administrador | `admin@prumo.local` | `admin123` no ambiente local; na versão online, senha definida no deploy |
 | Almoxarife *(demonstração)* | `carla@prumo.local` | `prumo2026` |
 | Trabalhador *(demonstração)* | `joao@prumo.local` | `prumo2026` |
 
