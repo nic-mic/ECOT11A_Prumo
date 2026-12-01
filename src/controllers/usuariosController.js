@@ -1,6 +1,7 @@
 const usuarioRepository = require('../repositories/usuarioRepository');
 const UsuarioService = require('../services/usuarioService');
 const { PERFIS } = require('../utils/perfil');
+const { renderizarErro } = require('../middlewares/tratarErros');
 
 const usuarioService = new UsuarioService(usuarioRepository);
 
@@ -50,7 +51,7 @@ async function getUsuarios(req, res) {
   const sucesso = req.session.flashNovoUsuario || null;
   delete req.session.flashNovoUsuario;
 
-  renderLista(req, res, { erro: req.query.erro || null, sucesso });
+  return renderLista(req, res, { erro: req.query.erro || null, sucesso });
 }
 
 async function postCriar(req, res) {
@@ -80,7 +81,7 @@ async function getEditar(req, res) {
   const usuario = await usuarioService.buscarPorId(id);
 
   if (!usuario) {
-    return res.status(404).send('Usuário não encontrado.');
+    return renderizarErro(res, 404, 'Usuário não encontrado.');
   }
 
   res.render('usuarios/editar', { paginaAtiva: 'usuarios', perfis: PERFIS, erro: null, usuario });

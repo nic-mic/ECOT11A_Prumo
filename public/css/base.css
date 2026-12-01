@@ -447,6 +447,21 @@ dialog.modal::backdrop {
   margin: 6px 0 24px;
 }
 
+/* Página de erro (404/403/500): reaproveita o painel do login */
+.pagina-erro-codigo {
+  margin-top: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.pagina-erro-codigo + .login-titulo {
+  margin: 4px 0 20px;
+}
+
 /* Abas retas (DESIGN.md: pílulas trocadas por abas retas) */
 .abas {
   display: flex;

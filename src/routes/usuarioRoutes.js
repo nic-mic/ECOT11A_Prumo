@@ -3,6 +3,7 @@ const express = require('express');
 const requireAuth = require('../middlewares/requireAuth');
 const requireRole = require('../middlewares/requireRole');
 const usuariosController = require('../controllers/usuariosController');
+const { capturarErrosAsync } = require('../middlewares/tratarErros');
 
 const router = express.Router();
 
@@ -12,10 +13,10 @@ const router = express.Router();
 // foi exatamente isso que aconteceu antes dessa correção.
 router.use(requireAuth, requireRole('administrador'));
 
-router.get('/', usuariosController.getUsuarios);
-router.post('/', usuariosController.postCriar);
-router.get('/:id/editar', usuariosController.getEditar);
-router.post('/:id', usuariosController.postAtualizar);
-router.post('/:id/situacao', usuariosController.postAlternarSituacao);
+router.get('/', capturarErrosAsync(usuariosController.getUsuarios));
+router.post('/', capturarErrosAsync(usuariosController.postCriar));
+router.get('/:id/editar', capturarErrosAsync(usuariosController.getEditar));
+router.post('/:id', capturarErrosAsync(usuariosController.postAtualizar));
+router.post('/:id/situacao', capturarErrosAsync(usuariosController.postAlternarSituacao));
 
 module.exports = router;

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<%- include('partials/head', { titulo: titulo }) %>
+<body class="fundo-planta tela-login">
+  <main class="login-painel card">
+    <%- include('partials/marcas-canto') %>
+    <%- include('partials/marca-login') %>
+
+    <p class="mono pagina-erro-codigo">Erro <%= status %></p>
+    <h1 class="login-titulo"><%= titulo %></h1>
+
+    <div class="alerta alerta-erro" role="alert"><span><%= mensagem %></span></div>
+
+    <p class="login-subtitulo">
+      <a href="<%= usuarioAtual ? '/' : '/login' %>"><%= usuarioAtual ? 'Voltar para o painel' : 'Ir para o login' %></a>
+    </p>
+  </main>
+</body>
+</html>

@@ -11,6 +11,7 @@ const perfilRoutes = require('./routes/perfilRoutes');
 const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
 const { formatarDataBR, formatarDataHoraBR } = require('./utils/data');
+const { rotaNaoEncontrada, tratarErros } = require('./middlewares/tratarErros');
 
 const app = express();
 
@@ -49,5 +50,9 @@ app.use('/obras', obraRoutes);
 app.use('/almoxarifado', almoxarifadoRoutes);
 app.use('/perfil', perfilRoutes);
 app.use('/', painelRoutes);
+
+// Sempre por último: nenhuma rota atendeu (404) / alguma rota falhou (500).
+app.use(rotaNaoEncontrada);
+app.use(tratarErros);
 
 module.exports = app;

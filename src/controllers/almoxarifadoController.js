@@ -45,7 +45,7 @@ async function renderLista(req, res, { status = 200, modalErro = null, modalDado
 }
 
 async function getAlmoxarifado(req, res) {
-  renderLista(req, res);
+  return renderLista(req, res);
 }
 
 async function postCriar(req, res) {
