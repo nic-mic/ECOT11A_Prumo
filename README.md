@@ -113,7 +113,7 @@ Acesse **http://localhost:3000**.
 
 | Perfil | E-mail | Senha |
 |---|---|---|
-| Administrador | `admin@prumo.local` | `admin123` |
+| Administrador | `admin@prumo.local` | `admin123` *(só no ambiente local)* |
 | Almoxarife *(demonstração)* | `carla@prumo.local` | `prumo2026` |
 | Trabalhador *(demonstração)* | `joao@prumo.local` | `prumo2026` |
 
@@ -126,6 +126,16 @@ docker compose logs -f app   # acompanhar os logs
 docker compose down          # parar
 docker compose down -v       # parar e APAGAR o banco (necessário ao alterar src/db/schema.sql)
 ```
+
+## Deploy (Render)
+
+O arquivo [`render.yaml`](render.yaml) descreve a publicação no [Render](https://render.com) como *Blueprint*: um banco PostgreSQL e um serviço web Node, ambos no plano gratuito. Para publicar: **New → Blueprint**, escolher este repositório e informar a senha do administrador (`SEED_ADMIN_SENHA`) quando o painel pedir.
+
+A cada inicialização, `npm run start:render` aplica o schema (`src/db/migrar.js`, seguro de repetir), garante o usuário administrador e carrega os dados de demonstração se o banco estiver vazio. Em produção:
+
+- a senha padrão `admin123` **não é aceita** — sem `SEED_ADMIN_SENHA` o start falha, e a senha nunca vai para o log;
+- o cookie de sessão é `Secure`/`HttpOnly`/`SameSite=Lax`, atrás do proxy HTTPS do Render;
+- no plano gratuito o serviço "dorme" após um tempo sem acesso (o primeiro acesso depois disso demora alguns segundos) e as fotos de perfil enviadas não são permanentes, pois não há disco persistente — em um plano pago, basta montar um disco e apontar `PASTA_AVATARES` para ele.
 
 ## Testes
 
@@ -153,8 +163,9 @@ Os testes de integração usam um banco separado (`prumo_test`), recriado a cada
 | `DATABASE_URL` | — | Conexão com o PostgreSQL |
 | `SESSION_SECRET` | valor de desenvolvimento | Assinatura do cookie de sessão — **troque em produção** |
 | `PORT` | `3000` | Porta HTTP |
+| `NODE_ENV` | — | `production` ativa cookie seguro e exige `SEED_ADMIN_SENHA` |
 | `PASTA_AVATARES` | `public/uploads/avatars` | Onde ficam as fotos de perfil (em produção, aponte para um disco persistente) |
-| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` / `SEED_ADMIN_NOME` | `admin@prumo.local` / `admin123` / `Administrador` | Conta criada pelo `npm run seed` |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` / `SEED_ADMIN_NOME` | `admin@prumo.local` / `admin123` / `Administrador` | Conta criada pelo `npm run seed` (em produção a senha é obrigatória) |
 | `SEED_DEMO_SENHA` | `prumo2026` | Senha das contas de demonstração |
 | `TEST_DATABASE_URL` | `postgres://prumo:prumo@localhost:5432/prumo_test` | Banco dos testes de integração (precisa terminar em `_test`) |
 
@@ -170,7 +181,7 @@ src/
 ├── middlewares/          autenticação, permissão por perfil, upload, tratamento de erros
 ├── utils/                cálculos e formatações (status, progresso, datas, gráfico)
 ├── views/                telas EJS e partials reutilizáveis
-└── db/                   schema.sql, conexão e scripts de seed
+└── db/                   schema.sql, conexão, aplicação do schema (migrar.js) e scripts de seed
 public/                   CSS (tokens de tema), JavaScript do navegador e marca
 tests/unit/               testes de unidade
 tests/integration/        testes de integração (Supertest + PostgreSQL)
