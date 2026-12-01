@@ -3,6 +3,7 @@ const express = require('express');
 const requireAuth = require('../middlewares/requireAuth');
 const requireRole = require('../middlewares/requireRole');
 const almoxarifadoController = require('../controllers/almoxarifadoController');
+const { capturarErrosAsync } = require('../middlewares/tratarErros');
 
 const router = express.Router();
 
@@ -10,10 +11,10 @@ const router = express.Router();
 // prefixo. Trabalhador não tem acesso a essa tela (só visualiza nada aqui).
 router.use(requireAuth, requireRole('administrador', 'almoxarife'));
 
-router.get('/', almoxarifadoController.getAlmoxarifado);
-router.post('/', almoxarifadoController.postCriar);
-router.post('/:id', almoxarifadoController.postAtualizar);
-router.post('/:id/excluir', almoxarifadoController.postExcluir);
-router.post('/:id/movimentacoes', almoxarifadoController.postMovimentacao);
+router.get('/', capturarErrosAsync(almoxarifadoController.getAlmoxarifado));
+router.post('/', capturarErrosAsync(almoxarifadoController.postCriar));
+router.post('/:id', capturarErrosAsync(almoxarifadoController.postAtualizar));
+router.post('/:id/excluir', capturarErrosAsync(almoxarifadoController.postExcluir));
+router.post('/:id/movimentacoes', capturarErrosAsync(almoxarifadoController.postMovimentacao));
 
 module.exports = router;

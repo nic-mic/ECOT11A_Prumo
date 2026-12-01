@@ -11,4 +11,11 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
+// Conexão ociosa que cai (ex: Postgres reiniciou) emite 'error' no pool; sem
+// este listener o Node trata como exceção não capturada e encerra o processo.
+// O pool descarta a conexão quebrada e abre outra na próxima consulta.
+pool.on('error', (erro) => {
+  console.error('[banco] conexão ociosa perdida:', erro.message);
+});
+
 module.exports = pool;

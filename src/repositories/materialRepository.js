@@ -17,7 +17,7 @@ const materialRepository = {
   },
 
   // Estoque inicial é informado no cadastro; depois disso só muda por
-  // movimentação (ver movimentacaoRepository.ajustarEstoque), pra manter o
+  // movimentação (ver movimentacaoRepository.registrarComAjusteDeEstoque), pra manter o
   // histórico de entrada/saída coerente com a quantidade atual.
   async criar({ codigo, nome, categoria, unidade, quantidade, quantidadeMinima }) {
     const { rows } = await pool.query(
@@ -38,14 +38,6 @@ const materialRepository = {
       [codigo, nome, categoria || null, unidade, quantidadeMinima || 0, id]
     );
     return rows[0] || null;
-  },
-
-  async ajustarEstoque(id, delta) {
-    const { rows } = await pool.query(
-      'UPDATE materiais SET quantidade = quantidade + $1 WHERE id = $2 RETURNING *',
-      [delta, id]
-    );
-    return rows[0];
   },
 
   async excluir(id) {

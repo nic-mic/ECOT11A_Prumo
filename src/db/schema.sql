@@ -9,14 +9,14 @@ CREATE TABLE IF NOT EXISTS usuarios (
     senha_hash VARCHAR(255),
     perfil VARCHAR(20) NOT NULL CHECK (perfil IN ('administrador', 'almoxarife', 'trabalhador')),
     tentativas_falhas INTEGER NOT NULL DEFAULT 0,
-    bloqueado_until TIMESTAMP,
+    bloqueado_until TIMESTAMPTZ,
     ativo BOOLEAN NOT NULL DEFAULT true,
-    ultimo_login TIMESTAMP,
+    ultimo_login TIMESTAMPTZ,
     foto_url VARCHAR(255),
     data_admissao DATE,
     token_definicao_senha VARCHAR(64) UNIQUE,
-    token_definicao_senha_expira TIMESTAMP,
-    criado_em TIMESTAMP NOT NULL DEFAULT now()
+    token_definicao_senha_expira TIMESTAMPTZ,
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS obras (
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS obras (
     status VARCHAR(20) NOT NULL DEFAULT 'planejada' CHECK (status IN ('planejada', 'andamento', 'atrasada', 'concluida')),
     data_inicio DATE,
     data_fim DATE,
-    criado_em TIMESTAMP NOT NULL DEFAULT now()
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS etapas (
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS etapas (
     -- Peso da etapa no progresso total da obra (ver utils/obraStatus.js).
     percentual INTEGER NOT NULL DEFAULT 0 CHECK (percentual BETWEEN 0 AND 100),
     responsavel_id INTEGER REFERENCES usuarios(id),
-    criado_em TIMESTAMP NOT NULL DEFAULT now()
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS materiais (
@@ -49,9 +49,11 @@ CREATE TABLE IF NOT EXISTS materiais (
     nome VARCHAR(160) NOT NULL,
     categoria VARCHAR(60),
     unidade VARCHAR(20) NOT NULL,
-    quantidade INTEGER NOT NULL DEFAULT 0,
+    -- Última barreira contra estoque negativo (a service e a transação de
+    -- movimentação já impedem; isto garante mesmo com SQL manual).
+    quantidade INTEGER NOT NULL DEFAULT 0 CHECK (quantidade >= 0),
     quantidade_minima INTEGER NOT NULL DEFAULT 0,
-    criado_em TIMESTAMP NOT NULL DEFAULT now()
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS movimentacoes_estoque (
@@ -64,5 +66,5 @@ CREATE TABLE IF NOT EXISTS movimentacoes_estoque (
     obra_id INTEGER REFERENCES obras(id),
     tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('entrada', 'saida')),
     quantidade INTEGER NOT NULL CHECK (quantidade > 0),
-    criado_em TIMESTAMP NOT NULL DEFAULT now()
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );

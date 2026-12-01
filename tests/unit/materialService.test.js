@@ -34,11 +34,6 @@ function criarMaterialRepositorioFalso(materiaisIniciais = []) {
       Object.assign(material, { codigo, nome, categoria: categoria || null, unidade, quantidade_minima: quantidadeMinima || 0 });
       return material;
     },
-    async ajustarEstoque(id, delta) {
-      const material = materiais.find((m) => m.id === id);
-      if (material) material.quantidade += delta;
-      return material;
-    },
     async excluir(id) {
       const indice = materiais.findIndex((m) => m.id === id);
       if (indice !== -1) materiais.splice(indice, 1);
@@ -47,10 +42,17 @@ function criarMaterialRepositorioFalso(materiaisIniciais = []) {
   };
 }
 
-function criarMovimentacaoRepositorioFalso() {
+// Imita a transação real: ajusta o estoque do repositório de materiais e
+// registra a movimentação juntos; devolve null se o estoque ficaria negativo.
+function criarMovimentacaoRepositorioFalso(materialRepositorio = criarMaterialRepositorioFalso()) {
   const movimentacoes = [];
   return {
-    async criar(dados) {
+    async registrarComAjusteDeEstoque(dados) {
+      const material = materialRepositorio.estadoAtual().find((m) => m.id === dados.materialId);
+      const delta = dados.tipo === 'entrada' ? dados.quantidade : -dados.quantidade;
+      if (!material || material.quantidade + delta < 0) return null;
+
+      material.quantidade += delta;
       const registrada = { id: movimentacoes.length + 1, ...dados };
       movimentacoes.push(registrada);
       return registrada;
@@ -89,7 +91,7 @@ describe('MaterialService.criar', () => {
 
   test('rejeita código já cadastrado em outro material', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const resultado = await service.criar({ codigo: 'MAT-0001', nome: 'Outro cimento', unidade: 'sacos' });
 
@@ -101,7 +103,7 @@ describe('MaterialService.criar', () => {
 describe('MaterialService.atualizar', () => {
   test('salva as alterações', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const resultado = await service.atualizar(1, { codigo: 'MAT-0001', nome: 'Cimento CP-II', categoria: 'Cimento', unidade: 'sacos', quantidadeMinima: 15 });
 
@@ -112,7 +114,7 @@ describe('MaterialService.atualizar', () => {
 
   test('permite manter o próprio código ao editar', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const resultado = await service.atualizar(1, { codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidadeMinima: 5 });
 
@@ -124,7 +126,7 @@ describe('MaterialService.atualizar', () => {
       { id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 },
       { id: 2, codigo: 'MAT-0002', nome: 'Brita', unidade: 'm³', quantidade: 10, quantidade_minima: 5 },
     ]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const resultado = await service.atualizar(1, { codigo: 'MAT-0002', nome: 'Cimento', unidade: 'sacos', quantidadeMinima: 5 });
 
@@ -136,7 +138,7 @@ describe('MaterialService.atualizar', () => {
 describe('MaterialService.registrarMovimentacao', () => {
   test('entrada soma na quantidade, sem precisar de obra', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const resultado = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'entrada', quantidade: 20 });
 
@@ -146,7 +148,7 @@ describe('MaterialService.registrarMovimentacao', () => {
 
   test('saída exige obra', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso([{ id: 1, nome: 'Obra X' }]));
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso([{ id: 1, nome: 'Obra X' }]));
 
     const resultado = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'saida', quantidade: 5 });
 
@@ -156,7 +158,7 @@ describe('MaterialService.registrarMovimentacao', () => {
 
   test('saída rejeita obra inexistente', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const resultado = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'saida', quantidade: 5, obraId: 999 });
 
@@ -166,7 +168,7 @@ describe('MaterialService.registrarMovimentacao', () => {
 
   test('saída desconta a quantidade e registra a obra', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const movimentacaoRepositorio = criarMovimentacaoRepositorioFalso();
+    const movimentacaoRepositorio = criarMovimentacaoRepositorioFalso(materialRepositorio);
     const service = new MaterialService(materialRepositorio, movimentacaoRepositorio, criarObraRepositorioFalso([{ id: 1, nome: 'Obra X' }]));
 
     const resultado = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'saida', quantidade: 4, obraId: 1 });
@@ -178,7 +180,7 @@ describe('MaterialService.registrarMovimentacao', () => {
 
   test('bloqueia saída maior que o estoque disponível', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso([{ id: 1, nome: 'Obra X' }]));
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso([{ id: 1, nome: 'Obra X' }]));
 
     const resultado = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'saida', quantidade: 11, obraId: 1 });
 
@@ -187,9 +189,19 @@ describe('MaterialService.registrarMovimentacao', () => {
     expect(materialRepositorio.estadoAtual()[0].quantidade).toBe(10);
   });
 
+  test('se outra saída consumir o estoque antes da gravação, recusa como estoque insuficiente', async () => {
+    const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
+    const movimentacaoRepositorio = { registrarComAjusteDeEstoque: async () => null };
+    const service = new MaterialService(materialRepositorio, movimentacaoRepositorio, criarObraRepositorioFalso([{ id: 1, nome: 'Obra X' }]));
+
+    const resultado = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'saida', quantidade: 6, obraId: 1 });
+
+    expect(resultado).toEqual({ sucesso: false, motivo: 'estoque_insuficiente' });
+  });
+
   test('permite saída que zera o estoque exatamente', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso([{ id: 1, nome: 'Obra X' }]));
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso([{ id: 1, nome: 'Obra X' }]));
 
     const resultado = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'saida', quantidade: 10, obraId: 1 });
 
@@ -199,7 +211,7 @@ describe('MaterialService.registrarMovimentacao', () => {
 
   test('rejeita quantidade inválida (zero, negativa ou não inteira)', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const zero = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'entrada', quantidade: 0 });
     const negativa = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'entrada', quantidade: -3 });
@@ -212,7 +224,7 @@ describe('MaterialService.registrarMovimentacao', () => {
 
   test('rejeita tipo inválido', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const resultado = await service.registrarMovimentacao({ materialId: 1, usuarioId: 9, tipo: 'transferencia', quantidade: 5 });
 
@@ -231,7 +243,7 @@ describe('MaterialService.registrarMovimentacao', () => {
 describe('MaterialService.excluir', () => {
   test('remove o material cadastrado', async () => {
     const materialRepositorio = criarMaterialRepositorioFalso([{ id: 1, codigo: 'MAT-0001', nome: 'Cimento', unidade: 'sacos', quantidade: 10, quantidade_minima: 5 }]);
-    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(), criarObraRepositorioFalso());
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
 
     const resultado = await service.excluir(1);
 

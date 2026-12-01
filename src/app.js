@@ -10,7 +10,9 @@ const almoxarifadoRoutes = require('./routes/almoxarifadoRoutes');
 const perfilRoutes = require('./routes/perfilRoutes');
 const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
-const { formatarDataBR } = require('./utils/data');
+const { formatarDataBR, formatarDataHoraBR } = require('./utils/data');
+const { rotaNaoEncontrada, tratarErros } = require('./middlewares/tratarErros');
+const { PASTA_AVATARES, URL_AVATARES } = require('./utils/armazenamentoAvatares');
 
 const app = express();
 
@@ -18,6 +20,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.urlencoded({ extended: true }));
+app.use(URL_AVATARES, express.static(PASTA_AVATARES));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use(
@@ -34,6 +37,7 @@ app.use((req, res, next) => {
   res.locals.perfilLabel = perfilLabel;
   res.locals.iniciais = iniciais;
   res.locals.formatarDataBR = formatarDataBR;
+  res.locals.formatarDataHoraBR = formatarDataHoraBR;
   next();
 });
 
@@ -48,5 +52,9 @@ app.use('/obras', obraRoutes);
 app.use('/almoxarifado', almoxarifadoRoutes);
 app.use('/perfil', perfilRoutes);
 app.use('/', painelRoutes);
+
+// Sempre por último: nenhuma rota atendeu (404) / alguma rota falhou (500).
+app.use(rotaNaoEncontrada);
+app.use(tratarErros);
 
 module.exports = app;

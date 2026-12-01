@@ -4,6 +4,7 @@ const usuarioRepository = require('../repositories/usuarioRepository');
 const ObraService = require('../services/obraService');
 const EtapaService = require('../services/etapaService');
 const { STATUS_LABEL, calcularProgresso } = require('../utils/obraStatus');
+const { renderizarErro } = require('../middlewares/tratarErros');
 
 const obraService = new ObraService(obraRepository, etapaRepository);
 const etapaService = new EtapaService(etapaRepository, obraRepository);
@@ -44,7 +45,7 @@ async function renderLista(req, res, { status = 200, modalErro = null, modalDado
 }
 
 async function getObras(req, res) {
-  renderLista(req, res);
+  return renderLista(req, res);
 }
 
 async function postCriar(req, res) {
@@ -66,7 +67,7 @@ async function getDetalhe(req, res) {
   const obra = await obraService.buscarPorId(id);
 
   if (!obra) {
-    return res.status(404).send('Obra não encontrada.');
+    return renderizarErro(res, 404, 'Obra não encontrada.');
   }
 
   const etapas = await etapaService.listarPorObra(id);

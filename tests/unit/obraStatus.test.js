@@ -1,4 +1,4 @@
-const { calcularProgresso, statusSugerido } = require('../../src/utils/obraStatus');
+const { STATUS_LABEL, calcularProgresso, statusSugerido } = require('../../src/utils/obraStatus');
 
 describe('calcularProgresso', () => {
   test('obra sem etapas tem progresso zero', () => {
@@ -59,5 +59,13 @@ describe('statusSugerido', () => {
   test('concluida quando todas as etapas estão concluídas', () => {
     const etapas = [{ status: 'concluida' }, { status: 'concluida' }];
     expect(statusSugerido(etapas)).toBe('concluida');
+  });
+});
+
+describe('STATUS_LABEL', () => {
+  test('cada status de obra tem uma cor própria no gráfico (fatias distinguíveis)', () => {
+    const cores = Object.values(STATUS_LABEL).map((status) => status.cor);
+
+    expect(new Set(cores).size).toBe(cores.length);
   });
 });
