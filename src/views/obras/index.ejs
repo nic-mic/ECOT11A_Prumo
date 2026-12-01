@@ -6,7 +6,10 @@
     <%- include('../partials/sidebar') %>
 
     <main class="app-conteudo">
-      <%- include('../partials/cabecalho-pagina', { titulo: 'Obras', acaoTexto: '+ Nova obra', acaoModalAlvo: 'modal-nova-obra' }) %>
+      <% const podeGerenciar = pode('gerenciarObras'); %>
+      <%- include('../partials/cabecalho-pagina', podeGerenciar
+        ? { titulo: 'Obras', acaoTexto: '+ Nova obra', acaoModalAlvo: 'modal-nova-obra' }
+        : { titulo: 'Obras' }) %>
 
       <div class="card">
         <div class="barra-ferramentas">
@@ -26,7 +29,7 @@
         </div>
 
         <% if (obras.length === 0) { %>
-        <p class="texto-vazio">Nenhuma obra cadastrada ainda. Clique em "+ Nova obra" pra começar.</p>
+        <p class="texto-vazio">Nenhuma obra cadastrada ainda.<%= podeGerenciar ? ' Clique em "+ Nova obra" pra começar.' : '' %></p>
         <% } else { %>
         <div class="tabela-wrap">
           <table class="tabela">
@@ -56,7 +59,7 @@
                 <td class="mono"><%= obra.data_fim ? formatarDataBR(obra.data_fim) : 'Sem data' %></td>
                 <td class="celula-status">
                   <span class="etiqueta <%= statusLabel[obra.status].classe %>"><%= statusLabel[obra.status].texto %></span>
-                  <a href="/obras/<%= obra.id %>" class="botao botao-secundario botao-compacto">Editar</a>
+                  <a href="/obras/<%= obra.id %>" class="botao botao-secundario botao-compacto"><%= podeGerenciar ? 'Editar' : 'Ver' %></a>
                 </td>
               </tr>
               <% }) %>
@@ -68,12 +71,14 @@
     </main>
   </div>
 
+  <% if (podeGerenciar) { %>
   <%- include('../partials/modal', {
     id: 'modal-nova-obra',
     titulo: 'Nova obra',
     corpo: '../obras/_formulario-nova',
     corpoDados: { modalErro, modalDados }
   }) %>
+  <% } %>
 
   <script src="/js/abas-secundarias.js"></script>
   <script src="/js/modal.js"></script>

@@ -3,7 +3,7 @@ const etapaRepository = require('../repositories/etapaRepository');
 const usuarioRepository = require('../repositories/usuarioRepository');
 const ObraService = require('../services/obraService');
 const EtapaService = require('../services/etapaService');
-const { STATUS_LABEL, calcularProgresso } = require('../utils/obraStatus');
+const { STATUS_LABEL, STATUS_ETAPA_LABEL, calcularProgresso } = require('../utils/obraStatus');
 const { renderizarErro } = require('../middlewares/tratarErros');
 
 const obraService = new ObraService(obraRepository, etapaRepository);
@@ -80,6 +80,7 @@ async function getDetalhe(req, res) {
     etapas,
     responsaveisDisponiveis: usuarios.filter((u) => u.ativo),
     statusLabel: STATUS_LABEL,
+    statusEtapaLabel: STATUS_ETAPA_LABEL,
     erro: req.query.erro || null,
     erroEtapa: req.query.erroEtapa || null,
   });

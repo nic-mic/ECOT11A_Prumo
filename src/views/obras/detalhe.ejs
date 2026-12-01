@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <%- include('../partials/head', { titulo: obra.nome }) %>
+<% const podeGerenciar = pode('gerenciarObras'); %>
+<% const podeAtualizarStatus = pode('atualizarStatusEtapa'); %>
 <body>
   <div class="app-shell">
     <%- include('../partials/sidebar') %>
@@ -50,6 +52,7 @@
                   <td><%= etapa.nome %></td>
                   <td class="mono"><%= etapa.percentual %>%</td>
                   <td>
+                    <% if (podeGerenciar) { %>
                     <form method="POST" action="/obras/<%= obra.id %>/etapas/<%= etapa.id %>/responsavel">
                       <select name="responsavelId" class="campo-select-linha" data-auto-submit>
                         <option value="">Sem responsável</option>
@@ -60,8 +63,12 @@
                         <% }) %>
                       </select>
                     </form>
+                    <% } else { %>
+                    <%= etapa.responsavel_nome || 'Sem responsável' %>
+                    <% } %>
                   </td>
                   <td>
+                    <% if (podeAtualizarStatus) { %>
                     <form method="POST" action="/obras/<%= obra.id %>/etapas/<%= etapa.id %>/status">
                       <select name="status" class="campo-select-linha" data-auto-submit>
                         <option value="pendente" <%= etapa.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
@@ -69,6 +76,9 @@
                         <option value="concluida" <%= etapa.status === 'concluida' ? 'selected' : '' %>>Concluída</option>
                       </select>
                     </form>
+                    <% } else { %>
+                    <%= statusEtapaLabel[etapa.status] %>
+                    <% } %>
                   </td>
                 </tr>
                 <% }) %>
@@ -77,6 +87,7 @@
           </div>
           <% } %>
 
+          <% if (podeGerenciar) { %>
           <form method="POST" action="/obras/<%= obra.id %>/etapas" class="form-etapa">
             <div class="campo campo-etapa">
               <label for="nova-etapa-nome">Adicionar etapa</label>
@@ -97,6 +108,7 @@
             </div>
             <button type="submit" class="botao botao-secundario">Adicionar</button>
           </form>
+          <% } %>
         </div>
 
         <div class="card">
@@ -108,6 +120,9 @@
           <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
           <% } %>
 
+          <% if (!podeGerenciar) { %>
+          <%- include('_dados-somente-leitura', { obra, statusLabel }) %>
+          <% } else { %>
           <form method="POST" action="/obras/<%= obra.id %>" novalidate>
             <div class="campo">
               <label for="obra-nome">Nome</label>
@@ -169,11 +184,13 @@
             </div>
             <button type="button" class="botao botao-perigo" data-abre-modal="modal-excluir-obra">Excluir obra</button>
           </div>
+          <% } %>
         </div>
       </div>
     </main>
   </div>
 
+  <% if (podeGerenciar) { %>
   <%- include('../partials/modal', {
     id: 'modal-excluir-obra',
     titulo: 'Excluir obra',
@@ -183,6 +200,7 @@
       formAction: '/obras/' + obra.id + '/excluir'
     }
   }) %>
+  <% } %>
 
   <script src="/js/auto-submit.js"></script>
   <script src="/js/modal.js"></script>
