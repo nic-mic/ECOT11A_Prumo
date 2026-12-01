@@ -1055,6 +1055,12 @@ dialog.modal::backdrop {
   border-color: var(--primary);
 }
 
+/* Estado encerrado (ex: obra concluída): sem cor de alerta, só registro. */
+.etiqueta-finalizada {
+  color: var(--text-muted);
+  border-color: var(--text-muted);
+}
+
 /* Dashboard: grade principal + coluna lateral. Sem align-items:start de
    propósito — a coluna lateral estica (stretch, o padrão do grid) até a
    altura da tabela de obras, e o space-between dela empurra o último

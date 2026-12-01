@@ -2,7 +2,9 @@ const STATUS_LABEL = {
   planejada: { texto: 'Planejada', classe: 'etiqueta-neutra', cor: 'var(--primary)' },
   andamento: { texto: 'Em andamento', classe: 'etiqueta-sucesso', cor: 'var(--success)' },
   atrasada: { texto: 'Atrasada', classe: 'etiqueta-erro', cor: 'var(--danger)' },
-  concluida: { texto: 'Concluída', classe: 'etiqueta-sucesso', cor: 'var(--success)' },
+  // Neutro de propósito: obra concluída não pede atenção, e o verde fica só
+  // para "em andamento" — antes as duas fatias do gráfico tinham a mesma cor.
+  concluida: { texto: 'Concluída', classe: 'etiqueta-finalizada', cor: 'var(--text-muted)' },
 };
 
 const FATOR_POR_STATUS_ETAPA = {
