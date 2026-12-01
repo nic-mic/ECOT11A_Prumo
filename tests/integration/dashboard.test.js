@@ -46,6 +46,18 @@ describe('Painel', () => {
     expect(resposta.text.match(/<path d="M 60 60/g)).toHaveLength(4);
   });
 
+  test('Trabalhador de Campo não vê alertas de estoque nem a equipe (RN02)', async () => {
+    const { agente } = await entrarComo('trabalhador');
+    await criarMaterial({ codigo: 'Z-1', nome: 'Zinco zerado', quantidade: 0, quantidadeMinima: 10 });
+
+    const { text } = await agente.get('/');
+
+    expect(text).toContain('Obras por status');
+    expect(text).not.toContain('Estoque crítico');
+    expect(text).not.toContain('Zinco zerado');
+    expect(valoresDosKpis(text)).toHaveLength(1);
+  });
+
   test('alerta de estoque lista "sem estoque" antes de "estoque baixo"', async () => {
     const { agente } = await entrarComo('almoxarife');
     await criarMaterial({ codigo: 'A-1', nome: 'Areia acabando', quantidade: 1, quantidadeMinima: 10 });

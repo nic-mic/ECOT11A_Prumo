@@ -141,8 +141,8 @@ npm run test:cobertura       # todos + relatório de cobertura (gera coverage/in
 | Tipo | Quantidade | O que verifica |
 |---|---:|---|
 | Unidade | 141 | Regras de negócio dos serviços (com repositório falso em memória) e funções utilitárias |
-| Integração | 118 | Fluxos completos via HTTP até o banco real: login e bloqueio, permissões por perfil (telas e operações), CRUD de obras/etapas/materiais/usuários, ativação por link, upload de foto, painel, transação de estoque e tratamento de erros |
-| **Total** | **259** | Cobertura de **96%** das linhas e **83%** dos ramos de `src/` |
+| Integração | 119 | Fluxos completos via HTTP até o banco real: login e bloqueio, permissões por perfil (telas e operações), CRUD de obras/etapas/materiais/usuários, ativação por link, upload de foto, painel, transação de estoque e tratamento de erros |
+| **Total** | **260** | Cobertura de **96%** das linhas e **83%** dos ramos de `src/` |
 
 Os testes de integração usam um banco separado (`prumo_test`), recriado a cada execução a partir de `src/db/schema.sql`. Uma trava recusa qualquer banco cujo nome não termine em `_test`, então o banco de desenvolvimento nunca é apagado. O comando de cobertura falha se ela cair abaixo de 90% das linhas ou 80% dos ramos.
 
