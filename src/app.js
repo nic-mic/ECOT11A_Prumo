@@ -24,11 +24,20 @@ app.use(express.urlencoded({ extended: true }));
 app.use(URL_AVATARES, express.static(PASTA_AVATARES));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
+const EM_PRODUCAO = process.env.NODE_ENV === 'production';
+
+// Em produção (Render) o app roda atrás de um proxy HTTPS: confiar nele
+// permite marcar o cookie de sessão como Secure (só trafega por HTTPS).
+if (EM_PRODUCAO) {
+  app.set('trust proxy', 1);
+}
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET || 'dev-secret-troque-em-producao',
     resave: false,
     saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: 'lax', secure: EM_PRODUCAO },
   })
 );
 

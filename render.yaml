@@ -1,0 +1,35 @@
+# Blueprint do Render: cria o banco PostgreSQL e o serviço web já ligados.
+# No painel do Render: New > Blueprint > escolher este repositório.
+databases:
+  - name: prumo-db
+    databaseName: prumo
+    user: prumo
+    plan: free
+    region: virginia
+
+services:
+  - type: web
+    name: prumo
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci --omit=dev
+    # Aplica o schema, garante o administrador e carrega os dados de
+    # demonstração (só se o banco estiver vazio) antes de subir o servidor.
+    startCommand: npm run start:render
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: prumo-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      # Senha do administrador: pedida no painel ao criar o Blueprint, não
+      # fica no repositório.
+      - key: SEED_ADMIN_SENHA
+        sync: false
