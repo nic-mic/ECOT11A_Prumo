@@ -447,6 +447,18 @@ dialog.modal::backdrop {
   margin: 6px 0 24px;
 }
 
+/* Links nos painéis de acesso (login, definir senha, página de erro) — mesmo
+   estilo dos links de card; sem isso o navegador aplica o roxo de visitado. */
+.login-subtitulo a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.login-subtitulo a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
 /* Página de erro (404/403/500): reaproveita o painel do login */
 .pagina-erro-codigo {
   margin-top: 20px;
