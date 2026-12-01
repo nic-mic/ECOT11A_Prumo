@@ -7,6 +7,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/db/seed.js",
+    "seed:demo": "node src/db/seedDemo.js",
     "test": "jest --selectProjects unidade",
     "test:watch": "jest --watch",
     "test:integracao": "jest --selectProjects integracao --runInBand",
