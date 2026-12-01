@@ -12,6 +12,7 @@ const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
 const { formatarDataBR, formatarDataHoraBR } = require('./utils/data');
 const { rotaNaoEncontrada, tratarErros } = require('./middlewares/tratarErros');
+const { PASTA_AVATARES, URL_AVATARES } = require('./utils/armazenamentoAvatares');
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.urlencoded({ extended: true }));
+app.use(URL_AVATARES, express.static(PASTA_AVATARES));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use(

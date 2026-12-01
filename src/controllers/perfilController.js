@@ -1,8 +1,8 @@
 const fs = require('fs');
-const path = require('path');
 
 const usuarioRepository = require('../repositories/usuarioRepository');
 const UsuarioService = require('../services/usuarioService');
+const { urlDoAvatar, caminhoDoAvatar } = require('../utils/armazenamentoAvatares');
 
 const usuarioService = new UsuarioService(usuarioRepository);
 
@@ -61,7 +61,7 @@ async function postFoto(req, res) {
   }
 
   const usuarioAtual = await usuarioRepository.buscarPorId(req.session.usuario.id);
-  const fotoUrl = `/uploads/avatars/${req.file.filename}`;
+  const fotoUrl = urlDoAvatar(req.file.filename);
 
   await usuarioService.atualizarFoto(req.session.usuario.id, fotoUrl);
   req.session.usuario.fotoUrl = fotoUrl;
@@ -69,8 +69,7 @@ async function postFoto(req, res) {
   // Remove a foto antiga pra não acumular arquivo órfão — best-effort, uma
   // falha aqui não deve impedir a troca (ex: arquivo já não existe mais).
   if (usuarioAtual.foto_url) {
-    const caminhoAntigo = path.join(__dirname, '..', '..', 'public', usuarioAtual.foto_url);
-    fs.unlink(caminhoAntigo, () => {});
+    fs.unlink(caminhoDoAvatar(usuarioAtual.foto_url), () => {});
   }
 
   res.redirect(`/perfil?sucesso=${encodeURIComponent('Foto atualizada.')}`);

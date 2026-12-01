@@ -1,14 +1,11 @@
-const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
-
-const DIR_AVATARES = path.join(__dirname, '..', '..', 'public', 'uploads', 'avatars');
-fs.mkdirSync(DIR_AVATARES, { recursive: true });
+const { PASTA_AVATARES } = require('../utils/armazenamentoAvatares');
 
 const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp'];
 
 const storage = multer.diskStorage({
-  destination: (req, file, callback) => callback(null, DIR_AVATARES),
+  destination: (req, file, callback) => callback(null, PASTA_AVATARES),
   filename: (req, file, callback) => {
     const extensao = path.extname(file.originalname).toLowerCase();
     callback(null, `usuario-${req.session.usuario.id}-${Date.now()}${extensao}`);
