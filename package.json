@@ -11,7 +11,8 @@
     "test": "jest --selectProjects unidade",
     "test:watch": "jest --watch",
     "test:integracao": "jest --selectProjects integracao --runInBand",
-    "test:todos": "jest --runInBand"
+    "test:todos": "jest --runInBand",
+    "test:cobertura": "jest --runInBand --coverage"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -28,6 +29,25 @@
     "supertest": "^7.0.0"
   },
   "jest": {
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js",
+      "!src/db/seed.js",
+      "!src/db/seedDemo.js"
+    ],
+    "coverageReporters": [
+      "text",
+      "text-summary",
+      "html"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 90,
+        "lines": 90,
+        "functions": 90,
+        "branches": 80
+      }
+    },
     "projects": [
       {
         "displayName": "unidade",
