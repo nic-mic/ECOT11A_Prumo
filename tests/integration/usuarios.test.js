@@ -73,11 +73,9 @@ describe('Ativação pelo link (/definir-senha/:token)', () => {
 
   test('link expirado é recusado', async () => {
     const criado = await criarPeloPainel({ nome: 'João', email: 'joao@obra.com', perfil: 'trabalhador' });
-    // Data gerada no Node, como o próprio app faz (usuarioService.criar): a
-    // coluna é TIMESTAMP sem fuso, então misturar com now() do Postgres
-    // deslocaria o horário pela diferença de fuso entre Node e banco.
-    const umaHoraAtras = new Date(Date.now() - 60 * 60 * 1000);
-    await pool.query('UPDATE usuarios SET token_definicao_senha_expira = $1 WHERE id = $2', [umaHoraAtras, criado.id]);
+    // Regressão: expiração gravada pelo relógio do Postgres (UTC) e comparada
+    // pelo Node (fuso local). Com TIMESTAMP sem fuso o link vencido era aceito.
+    await pool.query("UPDATE usuarios SET token_definicao_senha_expira = now() - interval '1 hour' WHERE id = $1", [criado.id]);
 
     const resposta = await request(app)
       .post(`/definir-senha/${criado.token_definicao_senha}`)
