@@ -1,5 +1,6 @@
 const request = require('supertest');
 const app = require('../../src/app');
+const pool = require('../../src/db/pool');
 const { limparBanco, criarUsuario, buscarUm, encerrarBanco, SENHA_PADRAO } = require('./helpers/banco');
 const { entrarComo } = require('./helpers/sessao');
 
@@ -94,7 +95,19 @@ describe('Login (/login)', () => {
 
     const salvo = await buscarUm('SELECT tentativas_falhas, ultimo_login FROM usuarios WHERE id = $1', [usuario.id]);
     expect(salvo.tentativas_falhas).toBe(0);
-    expect(salvo.ultimo_login).not.toBeNull();
+    // Regressão de fuso: now() do banco lido pelo Node tem que bater com o
+    // relógio do Node (antes saía deslocado pela diferença de fuso).
+    expect(Math.abs(salvo.ultimo_login.getTime() - Date.now())).toBeLessThan(60 * 1000);
+  });
+
+  test('bloqueio gravado pelo banco é respeitado pelo Node, qualquer que seja o fuso', async () => {
+    await criarUsuario({ email: 'ana@obra.com' });
+    await pool.query("UPDATE usuarios SET bloqueado_until = now() + interval '10 minutes' WHERE email = 'ana@obra.com'");
+
+    const resposta = await tentarLogin('ana@obra.com', SENHA_PADRAO);
+
+    expect(resposta.status).toBe(401);
+    expect(resposta.text).toContain('Muitas tentativas incorretas.');
   });
 
   test('senha errada responde 401 e incrementa o contador de tentativas', async () => {

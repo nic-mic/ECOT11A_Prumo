@@ -10,7 +10,7 @@ const almoxarifadoRoutes = require('./routes/almoxarifadoRoutes');
 const perfilRoutes = require('./routes/perfilRoutes');
 const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
-const { formatarDataBR } = require('./utils/data');
+const { formatarDataBR, formatarDataHoraBR } = require('./utils/data');
 
 const app = express();
 
@@ -34,6 +34,7 @@ app.use((req, res, next) => {
   res.locals.perfilLabel = perfilLabel;
   res.locals.iniciais = iniciais;
   res.locals.formatarDataBR = formatarDataBR;
+  res.locals.formatarDataHoraBR = formatarDataHoraBR;
   next();
 });
 
