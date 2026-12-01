@@ -119,6 +119,22 @@ button {
   color: var(--text-muted);
 }
 
+/* Dados só para leitura (ex: obra vista por quem não pode editá-la) */
+.lista-dados {
+  margin: 0;
+}
+
+.lista-dados dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.lista-dados dd {
+  margin: 2px 0 16px;
+  color: var(--text);
+}
+
 .campo-ajuda {
   font-size: 12px;
   color: var(--text-muted);

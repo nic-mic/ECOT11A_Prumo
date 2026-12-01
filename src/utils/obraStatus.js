@@ -7,6 +7,12 @@ const STATUS_LABEL = {
   concluida: { texto: 'Concluída', classe: 'etiqueta-finalizada', cor: 'var(--text-muted)' },
 };
 
+const STATUS_ETAPA_LABEL = {
+  pendente: 'Pendente',
+  andamento: 'Em andamento',
+  concluida: 'Concluída',
+};
+
 const FATOR_POR_STATUS_ETAPA = {
   concluida: 1,
   andamento: 0.5,
@@ -48,4 +54,4 @@ function statusSugerido(etapas) {
   return algumaEmProgresso ? 'andamento' : 'planejada';
 }
 
-module.exports = { STATUS_LABEL, calcularProgresso, statusSugerido };
+module.exports = { STATUS_LABEL, STATUS_ETAPA_LABEL, calcularProgresso, statusSugerido };

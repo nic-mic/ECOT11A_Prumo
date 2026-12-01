@@ -11,6 +11,7 @@ const perfilRoutes = require('./routes/perfilRoutes');
 const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
 const { formatarDataBR, formatarDataHoraBR } = require('./utils/data');
+const { pode } = require('./utils/permissoes');
 const { rotaNaoEncontrada, tratarErros } = require('./middlewares/tratarErros');
 const { PASTA_AVATARES, URL_AVATARES } = require('./utils/armazenamentoAvatares');
 
@@ -38,6 +39,7 @@ app.use((req, res, next) => {
   res.locals.iniciais = iniciais;
   res.locals.formatarDataBR = formatarDataBR;
   res.locals.formatarDataHoraBR = formatarDataHoraBR;
+  res.locals.pode = (acao) => pode(req.session.usuario, acao);
   next();
 });
 

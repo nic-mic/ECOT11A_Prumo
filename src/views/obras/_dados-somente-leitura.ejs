@@ -1,0 +1,18 @@
+<dl class="lista-dados">
+  <dt>Nome</dt>
+  <dd><%= obra.nome %></dd>
+
+  <dt>Endereço</dt>
+  <dd><%= [obra.endereco, obra.cidade, obra.estado].filter(Boolean).join(', ') || 'Não informado' %></dd>
+
+  <dt>Status</dt>
+  <dd><%= statusLabel[obra.status].texto %></dd>
+
+  <dt>Período</dt>
+  <dd class="mono"><%= formatarDataBR(obra.data_inicio) || 'Sem data' %> a <%= formatarDataBR(obra.data_fim) || 'sem data' %></dd>
+
+  <% if (obra.anotacoes) { %>
+  <dt>Anotações</dt>
+  <dd><%= obra.anotacoes %></dd>
+  <% } %>
+</dl>
