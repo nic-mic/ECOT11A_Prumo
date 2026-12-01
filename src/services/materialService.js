@@ -86,15 +86,18 @@ class MaterialService {
       }
     }
 
-    const delta = tipo === 'entrada' ? quantidadeNumero : -quantidadeNumero;
-    await this.materialRepository.ajustarEstoque(materialId, delta);
-    await this.movimentacaoRepository.criar({
+    const registrada = await this.movimentacaoRepository.registrarComAjusteDeEstoque({
       materialId,
       usuarioId,
       tipo,
       quantidade: quantidadeNumero,
       obraId: tipo === 'saida' ? obraId : null,
     });
+
+    // null = outra saída consumiu o estoque entre a checagem acima e a gravação.
+    if (!registrada) {
+      return { sucesso: false, motivo: 'estoque_insuficiente' };
+    }
 
     return { sucesso: true };
   }

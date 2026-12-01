@@ -49,7 +49,9 @@ CREATE TABLE IF NOT EXISTS materiais (
     nome VARCHAR(160) NOT NULL,
     categoria VARCHAR(60),
     unidade VARCHAR(20) NOT NULL,
-    quantidade INTEGER NOT NULL DEFAULT 0,
+    -- Última barreira contra estoque negativo (a service e a transação de
+    -- movimentação já impedem; isto garante mesmo com SQL manual).
+    quantidade INTEGER NOT NULL DEFAULT 0 CHECK (quantidade >= 0),
     quantidade_minima INTEGER NOT NULL DEFAULT 0,
     criado_em TIMESTAMP NOT NULL DEFAULT now()
 );
