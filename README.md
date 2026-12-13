@@ -136,6 +136,7 @@ O arquivo [`render.yaml`](render.yaml) descreve a publicação no [Render](https
 
 A cada inicialização, `npm run start:render` aplica o schema (`src/db/migrar.js`, seguro de repetir), garante o usuário administrador e carrega os dados de demonstração se o banco estiver vazio. Em produção:
 
+- **esqueceu a senha do administrador?** Em *Environment*, defina a nova senha em `SEED_ADMIN_SENHA`, adicione `REDEFINIR_SENHA_ADMIN=true` e salve (o serviço reinicia). Depois de entrar, apague `REDEFINIR_SENHA_ADMIN`, senão a senha volta a ser sobrescrita a cada reinício;
 - a senha padrão `admin123` **não é aceita** — sem `SEED_ADMIN_SENHA` o start falha, e a senha nunca vai para o log;
 - o cookie de sessão é `Secure`/`HttpOnly`/`SameSite=Lax`, atrás do proxy HTTPS do Render;
 - no plano gratuito o serviço "dorme" após um tempo sem acesso (o primeiro acesso depois disso demora alguns segundos) e as fotos de perfil enviadas não são permanentes, pois não há disco persistente — em um plano pago, basta montar um disco e apontar `PASTA_AVATARES` para ele.
@@ -169,6 +170,7 @@ Os testes de integração usam um banco separado (`prumo_test`), recriado a cada
 | `NODE_ENV` | — | `production` ativa cookie seguro e exige `SEED_ADMIN_SENHA` |
 | `PASTA_AVATARES` | `public/uploads/avatars` | Onde ficam as fotos de perfil (em produção, aponte para um disco persistente) |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` / `SEED_ADMIN_NOME` | `admin@prumo.local` / `admin123` / `Administrador` | Conta criada pelo `npm run seed` (em produção a senha é obrigatória) |
+| `REDEFINIR_SENHA_ADMIN` | — | Com `true`, o próximo start grava a senha de `SEED_ADMIN_SENHA` no administrador já existente e desbloqueia a conta (recuperação de acesso; remova depois de usar) |
 | `SEED_DEMO_SENHA` | `prumo2026` | Senha das contas de demonstração |
 | `TEST_DATABASE_URL` | `postgres://prumo:prumo@localhost:5432/prumo_test` | Banco dos testes de integração (precisa terminar em `_test`) |
 
