@@ -115,6 +115,19 @@ describe('UsuarioService.definirSenha', () => {
     expect(resultado.motivo).toBe('token_invalido');
   });
 
+  test('rejeita conta desativada e não grava a senha', async () => {
+    const repositorio = criarRepositorioFalso();
+    const service = new UsuarioService(repositorio);
+
+    const { token } = await service.criar({ nome: 'Rafael Lima', email: 'rafael@prumo.local', perfil: 'trabalhador' });
+    repositorio.estadoAtual()[0].ativo = false;
+
+    const resultado = await service.definirSenha(token, 'senha-forte');
+
+    expect(resultado).toEqual({ sucesso: false, motivo: 'inativo' });
+    expect(repositorio.estadoAtual()[0].senha_hash).toBeNull();
+  });
+
   test('rejeita token expirado', async () => {
     const repositorio = criarRepositorioFalso();
     const service = new UsuarioService(repositorio);

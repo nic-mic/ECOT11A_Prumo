@@ -38,18 +38,34 @@ class UsuarioService {
     return { sucesso: true, usuario: { id: criado.id, nome, email, perfil }, token };
   }
 
-  // Passo em que o usuário convidado define a própria senha pelo link.
-  async definirSenha(token, senha) {
+  // O link só serve para conta ativa e dentro do prazo — usado tanto para
+  // exibir o formulário quanto para gravar a senha.
+  async verificarToken(token) {
     const usuario = await this.usuarioRepository.buscarPorTokenDefinicaoSenha(token);
 
     if (!usuario) {
       return { sucesso: false, motivo: 'token_invalido' };
     }
 
+    if (!usuario.ativo) {
+      return { sucesso: false, motivo: 'inativo' };
+    }
+
     if (usuario.token_definicao_senha_expira && new Date(usuario.token_definicao_senha_expira) < new Date()) {
       return { sucesso: false, motivo: 'token_expirado' };
     }
 
+    return { sucesso: true, usuario };
+  }
+
+  // Passo em que o usuário convidado define a própria senha pelo link.
+  async definirSenha(token, senha) {
+    const verificacao = await this.verificarToken(token);
+    if (!verificacao.sucesso) {
+      return verificacao;
+    }
+
+    const { usuario } = verificacao;
     const senhaHash = await bcrypt.hash(senha, 10);
     await this.usuarioRepository.definirSenha(usuario.id, senhaHash);
 
