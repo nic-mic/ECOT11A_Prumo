@@ -211,17 +211,24 @@ describe('EtapaService.recalcularStatusObra', () => {
     expect(obraRepositorio.estadoAtual()[0].status).toBe('concluida');
   });
 
-  test('status manual é sobrescrito assim que outra etapa muda de novo', async () => {
-    const etapaRepositorio = criarEtapaRepositorioFalso();
+  test('obra marcada "atrasada" continua atrasada quando uma etapa avança', async () => {
     const obraRepositorio = criarObraRepositorioFalso([{ id: 1, status: 'atrasada' }]);
-    const service = new EtapaService(etapaRepositorio, obraRepositorio);
+    const service = new EtapaService(criarEtapaRepositorioFalso(), obraRepositorio);
 
     const { etapa } = await service.criar({ obraId: 1, nome: 'Fundação' });
-    // Nesse ponto a obra teria sido marcada "atrasada" na mão; ao mudar a
-    // etapa, a sugestão automática recalcula e passa por cima.
-    await service.atualizarStatus(etapa.id, 'andamento', 1);
+    await service.criar({ obraId: 1, nome: 'Cobertura' });
+    await service.atualizarStatus(etapa.id, 'concluida', 1);
 
-    expect(obraRepositorio.estadoAtual()[0].status).toBe('andamento');
+    expect(obraRepositorio.estadoAtual()[0].status).toBe('atrasada');
+  });
+
+  test('os demais status manuais são sobrescritos assim que uma etapa muda', async () => {
+    const obraRepositorio = criarObraRepositorioFalso([{ id: 1, status: 'andamento' }]);
+    const service = new EtapaService(criarEtapaRepositorioFalso(), obraRepositorio);
+
+    await service.criar({ obraId: 1, nome: 'Fundação' });
+
+    expect(obraRepositorio.estadoAtual()[0].status).toBe('planejada');
   });
 });
 

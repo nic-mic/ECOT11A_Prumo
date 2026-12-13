@@ -62,6 +62,18 @@ describe('statusSugerido', () => {
   });
 });
 
+describe('statusSugerido de obra atrasada', () => {
+  test('continua atrasada enquanto houver etapa por concluir', () => {
+    expect(statusSugerido([], 'atrasada')).toBe('atrasada');
+    expect(statusSugerido([{ status: 'pendente' }], 'atrasada')).toBe('atrasada');
+    expect(statusSugerido([{ status: 'concluida' }, { status: 'andamento' }], 'atrasada')).toBe('atrasada');
+  });
+
+  test('passa a concluída quando todas as etapas terminam', () => {
+    expect(statusSugerido([{ status: 'concluida' }], 'atrasada')).toBe('concluida');
+  });
+});
+
 describe('STATUS_LABEL', () => {
   test('cada status de obra tem uma cor própria no gráfico (fatias distinguíveis)', () => {
     const cores = Object.values(STATUS_LABEL).map((status) => status.cor);
