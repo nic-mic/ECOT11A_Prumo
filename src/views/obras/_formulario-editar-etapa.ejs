@@ -1,0 +1,23 @@
+<%# Um modal por etapa na tela da obra — ids levam o id da etapa pra não
+    colidir com os das outras linhas. Responsável e status continuam
+    editáveis direto na tabela. %>
+<form method="POST" action="/obras/<%= obraId %>/etapas/<%= etapa.id %>" novalidate>
+  <div class="campo">
+    <label for="etapa-nome-<%= etapa.id %>">Nome</label>
+    <input type="text" id="etapa-nome-<%= etapa.id %>" name="nome" value="<%= etapa.nome %>" required />
+  </div>
+
+  <div class="campo">
+    <label for="etapa-percentual-<%= etapa.id %>">Peso (%)</label>
+    <input type="number" id="etapa-percentual-<%= etapa.id %>" name="percentual" min="0" max="100" value="<%= etapa.percentual %>" />
+    <span class="campo-ajuda">A soma dos pesos das etapas da obra não pode passar de 100%.</span>
+  </div>
+
+  <div class="campo-acoes campo-acoes-exclusao">
+    <button type="button" class="botao botao-perigo" data-abre-modal="modal-excluir-etapa-<%= etapa.id %>">Excluir</button>
+    <div class="botoes-direita">
+      <button type="button" class="botao botao-secundario" data-fecha-modal>Cancelar</button>
+      <button type="submit" class="botao botao-primario">Salvar etapa</button>
+    </div>
+  </div>
+</form>

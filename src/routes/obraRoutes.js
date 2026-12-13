@@ -22,6 +22,8 @@ router.post('/', gerenciar, capturarErrosAsync(obrasController.postCriar));
 router.post('/:id', gerenciar, capturarErrosAsync(obrasController.postAtualizar));
 router.post('/:id/excluir', gerenciar, capturarErrosAsync(obrasController.postExcluir));
 router.post('/:id/etapas', gerenciar, capturarErrosAsync(obrasController.postCriarEtapa));
+router.post('/:id/etapas/:etapaId', gerenciar, capturarErrosAsync(obrasController.postEditarEtapa));
+router.post('/:id/etapas/:etapaId/excluir', gerenciar, capturarErrosAsync(obrasController.postExcluirEtapa));
 router.post('/:id/etapas/:etapaId/responsavel', gerenciar, capturarErrosAsync(obrasController.postAtualizarEtapaResponsavel));
 router.post('/:id/etapas/:etapaId/status', atualizarStatusEtapa, capturarErrosAsync(obrasController.postAtualizarEtapaStatus));
 

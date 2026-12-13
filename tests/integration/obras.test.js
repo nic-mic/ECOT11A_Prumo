@@ -137,6 +137,72 @@ describe('Etapas da obra', () => {
   });
 });
 
+describe('Edição e exclusão de etapa (RF04)', () => {
+  async function criarEtapa(obraId, nome, percentual, status = 'pendente') {
+    const { rows } = await pool.query(
+      'INSERT INTO etapas (obra_id, nome, percentual, status) VALUES ($1, $2, $3, $4) RETURNING *',
+      [obraId, nome, percentual, status]
+    );
+    return rows[0];
+  }
+
+  test('edita nome e peso, e o detalhe oferece o botão Editar', async () => {
+    const obra = await criarObra();
+    const etapa = await criarEtapa(obra.id, 'Fundaçao', 30);
+
+    expect((await agente.get(`/obras/${obra.id}`)).text).toContain(`modal-editar-etapa-${etapa.id}`);
+    const resposta = await agente.post(`/obras/${obra.id}/etapas/${etapa.id}`).type('form').send({ nome: 'Fundação', percentual: '45' });
+
+    expect(resposta.headers.location).toBe(`/obras/${obra.id}`);
+    expect(await buscarUm('SELECT nome, percentual FROM etapas WHERE id = $1', [etapa.id])).toEqual({ nome: 'Fundação', percentual: 45 });
+  });
+
+  test('RN: a edição não deixa a soma dos pesos passar de 100%', async () => {
+    const obra = await criarObra();
+    await criarEtapa(obra.id, 'Fundação', 70);
+    const etapa = await criarEtapa(obra.id, 'Telhado', 30);
+
+    const resposta = await agente.post(`/obras/${obra.id}/etapas/${etapa.id}`).type('form').send({ nome: 'Telhado', percentual: '40' });
+
+    expect(mensagemDoRedirect(resposta, 'erroEtapa')).toBe('A soma dos pesos das etapas dessa obra não pode passar de 100%.');
+    expect((await buscarUm('SELECT percentual FROM etapas WHERE id = $1', [etapa.id])).percentual).toBe(30);
+  });
+
+  test('nome vazio é recusado com mensagem da etapa', async () => {
+    const obra = await criarObra();
+    const etapa = await criarEtapa(obra.id, 'Fundação', 30);
+
+    const resposta = await agente.post(`/obras/${obra.id}/etapas/${etapa.id}`).type('form').send({ nome: '', percentual: '30' });
+
+    expect(mensagemDoRedirect(resposta, 'erroEtapa')).toBe('Informe o nome da etapa.');
+  });
+
+  test('exclui a etapa e recalcula o status da obra', async () => {
+    const obra = await criarObra();
+    await criarEtapa(obra.id, 'Fundação', 50, 'concluida');
+    const pendente = await criarEtapa(obra.id, 'Pintura', 50);
+
+    const resposta = await agente.post(`/obras/${obra.id}/etapas/${pendente.id}/excluir`);
+
+    expect(resposta.headers.location).toBe(`/obras/${obra.id}`);
+    expect((await buscarUm('SELECT COUNT(*)::int AS n FROM etapas WHERE obra_id = $1', [obra.id])).n).toBe(1);
+    expect((await buscarUm('SELECT status FROM obras WHERE id = $1', [obra.id])).status).toBe('concluida');
+  });
+
+  test('não altera nem exclui etapa pela URL de outra obra', async () => {
+    const obraA = await criarObra({ nome: 'Obra A' });
+    const obraB = await criarObra({ nome: 'Obra B' });
+    const etapa = await criarEtapa(obraA.id, 'Fundação', 30);
+
+    const edicao = await agente.post(`/obras/${obraB.id}/etapas/${etapa.id}`).type('form').send({ nome: 'Trocada', percentual: '10' });
+    const exclusao = await agente.post(`/obras/${obraB.id}/etapas/${etapa.id}/excluir`);
+
+    expect(mensagemDoRedirect(edicao, 'erroEtapa')).toBe('Etapa não encontrada nessa obra.');
+    expect(mensagemDoRedirect(exclusao, 'erroEtapa')).toBe('Etapa não encontrada nessa obra.');
+    expect(await buscarUm('SELECT nome, percentual FROM etapas WHERE id = $1', [etapa.id])).toEqual({ nome: 'Fundação', percentual: 30 });
+  });
+});
+
 describe('Exclusão de obra', () => {
   test('exclui a obra e as etapas dela', async () => {
     const obra = await criarObra();

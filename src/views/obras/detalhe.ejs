@@ -44,6 +44,9 @@
                   <th>Peso</th>
                   <th>Responsável</th>
                   <th>Status</th>
+                  <% if (podeGerenciar) { %>
+                  <th>Ações</th>
+                  <% } %>
                 </tr>
               </thead>
               <tbody>
@@ -80,6 +83,11 @@
                     <%= statusEtapaLabel[etapa.status] %>
                     <% } %>
                   </td>
+                  <% if (podeGerenciar) { %>
+                  <td>
+                    <button type="button" class="botao botao-secundario botao-compacto" data-abre-modal="modal-editar-etapa-<%= etapa.id %>">Editar</button>
+                  </td>
+                  <% } %>
                 </tr>
                 <% }) %>
               </tbody>
@@ -200,6 +208,24 @@
       formAction: '/obras/' + obra.id + '/excluir'
     }
   }) %>
+
+  <% etapas.forEach((etapa) => { %>
+  <%- include('../partials/modal', {
+    id: 'modal-editar-etapa-' + etapa.id,
+    titulo: 'Editar etapa',
+    corpo: '../obras/_formulario-editar-etapa',
+    corpoDados: { etapa, obraId: obra.id }
+  }) %>
+  <%- include('../partials/modal', {
+    id: 'modal-excluir-etapa-' + etapa.id,
+    titulo: 'Excluir etapa',
+    corpo: '../partials/_confirmacao-exclusao',
+    corpoDados: {
+      mensagem: 'Tem certeza que deseja excluir a etapa "' + etapa.nome + '"? Essa ação não pode ser desfeita, e o progresso e o status da obra serão recalculados.',
+      formAction: '/obras/' + obra.id + '/etapas/' + etapa.id + '/excluir'
+    }
+  }) %>
+  <% }) %>
   <% } %>
 
   <script src="/js/auto-submit.js"></script>
