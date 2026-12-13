@@ -1,6 +1,7 @@
 const usuarioRepository = require('../repositories/usuarioRepository');
 const UsuarioService = require('../services/usuarioService');
 const { PERFIS } = require('../utils/perfil');
+const { estaEmBranco } = require('../utils/validacaoUsuario');
 const { renderizarErro } = require('../middlewares/tratarErros');
 
 const usuarioService = new UsuarioService(usuarioRepository);
@@ -58,7 +59,7 @@ async function postCriar(req, res) {
   const { nome, email, perfil } = req.body;
   const dados = { nome, email, perfil };
 
-  if (!nome || !email) {
+  if (estaEmBranco(nome) || estaEmBranco(email)) {
     return renderLista(req, res, { status: 400, modalErro: 'Preencha nome e e-mail.', modalDados: dados });
   }
 
@@ -91,7 +92,7 @@ async function postAtualizar(req, res) {
   const id = Number(req.params.id);
   const { nome, email, perfil } = req.body;
 
-  if (!nome || !email) {
+  if (estaEmBranco(nome) || estaEmBranco(email)) {
     return res.status(400).render('usuarios/editar', {
       paginaAtiva: 'usuarios',
       perfis: PERFIS,

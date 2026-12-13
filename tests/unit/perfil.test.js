@@ -20,6 +20,7 @@ describe('iniciais', () => {
     ['ana', 'A'],
     ['João Batista dos Santos', 'JB'],
     ['  carla   mendes  ', 'CM'],
+    ['   ', ''],
   ])('"%s" → %s', (nome, esperado) => {
     expect(iniciais(nome)).toBe(esperado);
   });

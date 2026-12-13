@@ -2,6 +2,11 @@
 // público (auth) e a definição de senha via link de ativação.
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Só espaços conta como vazio: o `required` do HTML e um simples !valor não pegam.
+function estaEmBranco(valor) {
+  return String(valor ?? '').trim() === '';
+}
+
 function validarSenha({ senha, confirmarSenha }) {
   if (!senha || !confirmarSenha) {
     return 'Preencha a senha e a confirmação.';
@@ -19,7 +24,7 @@ function validarSenha({ senha, confirmarSenha }) {
 }
 
 function validarDadosDeConta({ nome, email, senha, confirmarSenha }) {
-  if (!nome || !email) {
+  if (estaEmBranco(nome) || estaEmBranco(email)) {
     return 'Preencha todos os campos.';
   }
 
@@ -30,4 +35,4 @@ function validarDadosDeConta({ nome, email, senha, confirmarSenha }) {
   return validarSenha({ senha, confirmarSenha });
 }
 
-module.exports = { validarDadosDeConta, validarSenha, EMAIL_REGEX };
+module.exports = { validarDadosDeConta, validarSenha, estaEmBranco, EMAIL_REGEX };

@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { validarSenha, EMAIL_REGEX } = require('../utils/validacaoUsuario');
+const { validarSenha, estaEmBranco, EMAIL_REGEX } = require('../utils/validacaoUsuario');
 
 const HORAS_VALIDADE_TOKEN = 48;
 
@@ -92,7 +92,7 @@ class UsuarioService {
   // Autoatualização pela tela de Perfil — sem campo perfil (papel), que só
   // um administrador muda.
   async atualizarDadosProprios(id, { nome, email, dataAdmissao }) {
-    if (!nome || !email) {
+    if (estaEmBranco(nome) || estaEmBranco(email)) {
       return { sucesso: false, motivo: 'campos_obrigatorios' };
     }
 
