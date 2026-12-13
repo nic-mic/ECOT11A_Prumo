@@ -99,7 +99,7 @@
           <form method="POST" action="/obras/<%= obra.id %>/etapas" class="form-etapa">
             <div class="campo campo-etapa">
               <label for="nova-etapa-nome">Adicionar etapa</label>
-              <input type="text" id="nova-etapa-nome" name="nome" placeholder="Ex: Fundação" required />
+              <input type="text" id="nova-etapa-nome" name="nome" maxlength="<%= LIMITES.etapa.nome %>" placeholder="Ex: Fundação" required />
             </div>
             <div class="campo campo-etapa campo-estado">
               <label for="nova-etapa-percentual">Peso (%)</label>
@@ -134,18 +134,18 @@
           <form method="POST" action="/obras/<%= obra.id %>" novalidate>
             <div class="campo">
               <label for="obra-nome">Nome</label>
-              <input type="text" id="obra-nome" name="nome" value="<%= obra.nome %>" required />
+              <input type="text" id="obra-nome" name="nome" maxlength="<%= LIMITES.obra.nome %>" value="<%= obra.nome %>" required />
             </div>
 
             <div class="campo">
               <label for="obra-endereco">Endereço</label>
-              <input type="text" id="obra-endereco" name="endereco" value="<%= obra.endereco || '' %>" />
+              <input type="text" id="obra-endereco" name="endereco" maxlength="<%= LIMITES.obra.endereco %>" value="<%= obra.endereco || '' %>" />
             </div>
 
             <div class="linha-campos">
               <div class="campo">
                 <label for="obra-cidade">Cidade</label>
-                <input type="text" id="obra-cidade" name="cidade" value="<%= obra.cidade || '' %>" />
+                <input type="text" id="obra-cidade" name="cidade" maxlength="<%= LIMITES.obra.cidade %>" value="<%= obra.cidade || '' %>" />
               </div>
 
               <div class="campo campo-estado">

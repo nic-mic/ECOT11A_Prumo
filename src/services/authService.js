@@ -33,7 +33,7 @@ class AuthService {
       return { sucesso: false, motivo: 'bloqueado', bloqueadoUntil: usuario.bloqueado_until };
     }
 
-    const senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
+    const senhaValida = await bcrypt.compare(String(senha ?? ''), usuario.senha_hash);
 
     if (!senhaValida) {
       // Chegar aqui com bloqueado_until preenchido é ter um bloqueio já

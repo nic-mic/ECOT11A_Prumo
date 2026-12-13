@@ -42,12 +42,12 @@
             <div class="linha-campos">
               <div class="campo">
                 <label for="perfil-nome">Nome completo</label>
-                <input type="text" id="perfil-nome" name="nome" value="<%= usuario.nome %>" required />
+                <input type="text" id="perfil-nome" name="nome" maxlength="<%= LIMITES.usuario.nome %>" value="<%= usuario.nome %>" required />
               </div>
 
               <div class="campo">
                 <label for="perfil-email">E-mail</label>
-                <input type="email" id="perfil-email" name="email" value="<%= usuario.email %>" required />
+                <input type="email" id="perfil-email" name="email" maxlength="<%= LIMITES.usuario.email %>" value="<%= usuario.email %>" required />
               </div>
             </div>
 

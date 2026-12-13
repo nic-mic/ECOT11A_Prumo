@@ -3,22 +3,22 @@
 <form method="POST" action="/almoxarifado/<%= material.id %>" novalidate>
   <div class="campo">
     <label for="material-codigo-<%= material.id %>">Código</label>
-    <input type="text" id="material-codigo-<%= material.id %>" name="codigo" value="<%= material.codigo %>" required />
+    <input type="text" id="material-codigo-<%= material.id %>" name="codigo" maxlength="<%= LIMITES.material.codigo %>" value="<%= material.codigo %>" required />
   </div>
 
   <div class="campo">
     <label for="material-nome-<%= material.id %>">Nome</label>
-    <input type="text" id="material-nome-<%= material.id %>" name="nome" value="<%= material.nome %>" required />
+    <input type="text" id="material-nome-<%= material.id %>" name="nome" maxlength="<%= LIMITES.material.nome %>" value="<%= material.nome %>" required />
   </div>
 
   <div class="campo">
     <label for="material-categoria-<%= material.id %>">Categoria</label>
-    <input type="text" id="material-categoria-<%= material.id %>" name="categoria" value="<%= material.categoria || '' %>" />
+    <input type="text" id="material-categoria-<%= material.id %>" name="categoria" maxlength="<%= LIMITES.material.categoria %>" value="<%= material.categoria || '' %>" />
   </div>
 
   <div class="campo">
     <label for="material-unidade-<%= material.id %>">Unidade</label>
-    <input type="text" id="material-unidade-<%= material.id %>" name="unidade" value="<%= material.unidade %>" required />
+    <input type="text" id="material-unidade-<%= material.id %>" name="unidade" maxlength="<%= LIMITES.material.unidade %>" value="<%= material.unidade %>" required />
   </div>
 
   <div class="campo">

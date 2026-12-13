@@ -2,6 +2,7 @@ const fs = require('fs');
 
 const usuarioRepository = require('../repositories/usuarioRepository');
 const UsuarioService = require('../services/usuarioService');
+const { MENSAGEM_TEXTO_LONGO } = require('../utils/limites');
 const { urlDoAvatar, caminhoDoAvatar } = require('../utils/armazenamentoAvatares');
 
 const usuarioService = new UsuarioService(usuarioRepository);
@@ -9,6 +10,8 @@ const usuarioService = new UsuarioService(usuarioRepository);
 const MENSAGEM_POR_MOTIVO = {
   campos_obrigatorios: 'Preencha nome e e-mail.',
   email_invalido: 'Informe um e-mail válido.',
+  texto_longo: MENSAGEM_TEXTO_LONGO,
+  data_invalida: 'Informe uma data de admissão válida.',
   email_em_uso: 'Esse e-mail já está em uso por outra conta.',
   senha_atual_incorreta: 'Senha atual incorreta.',
   nao_encontrado: 'Usuário não encontrado.',

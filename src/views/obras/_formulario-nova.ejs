@@ -5,18 +5,18 @@
 <form method="POST" action="/obras" novalidate>
   <div class="campo">
     <label for="nova-obra-nome">Nome da obra</label>
-    <input type="text" id="nova-obra-nome" name="nome" value="<%= modalDados.nome || '' %>" required />
+    <input type="text" id="nova-obra-nome" name="nome" maxlength="<%= LIMITES.obra.nome %>" value="<%= modalDados.nome || '' %>" required />
   </div>
 
   <div class="campo">
     <label for="nova-obra-endereco">Endereço</label>
-    <input type="text" id="nova-obra-endereco" name="endereco" value="<%= modalDados.endereco || '' %>" />
+    <input type="text" id="nova-obra-endereco" name="endereco" maxlength="<%= LIMITES.obra.endereco %>" value="<%= modalDados.endereco || '' %>" />
   </div>
 
   <div class="linha-campos">
     <div class="campo">
       <label for="nova-obra-cidade">Cidade</label>
-      <input type="text" id="nova-obra-cidade" name="cidade" value="<%= modalDados.cidade || '' %>" />
+      <input type="text" id="nova-obra-cidade" name="cidade" maxlength="<%= LIMITES.obra.cidade %>" value="<%= modalDados.cidade || '' %>" />
     </div>
 
     <div class="campo campo-estado">

@@ -1,3 +1,5 @@
+const { LIMITES, excedeLimite } = require('../utils/limites');
+
 class MaterialService {
   constructor(materialRepository, movimentacaoRepository, obraRepository) {
     this.materialRepository = materialRepository;
@@ -14,7 +16,7 @@ class MaterialService {
   }
 
   async criar({ codigo, nome, categoria, unidade, quantidade, quantidadeMinima }) {
-    const erro = this.validarDados({ codigo, nome, unidade, quantidade, quantidadeMinima });
+    const erro = this.validarDados({ codigo, nome, categoria, unidade, quantidade, quantidadeMinima });
     if (erro) {
       return { sucesso: false, motivo: erro };
     }
@@ -36,7 +38,7 @@ class MaterialService {
   }
 
   async atualizar(id, { codigo, nome, categoria, unidade, quantidadeMinima }) {
-    const erro = this.validarDados({ codigo, nome, unidade, quantidadeMinima });
+    const erro = this.validarDados({ codigo, nome, categoria, unidade, quantidadeMinima });
     if (erro) {
       return { sucesso: false, motivo: erro };
     }
@@ -114,9 +116,13 @@ class MaterialService {
   }
 
   // Quantidade não informada vale zero; informada, precisa ser inteira e >= 0.
-  validarDados({ codigo, nome, unidade, quantidade = 0, quantidadeMinima = 0 }) {
+  validarDados({ codigo, nome, categoria, unidade, quantidade = 0, quantidadeMinima = 0 }) {
     if (!codigo || !nome || !unidade) {
       return 'campos_obrigatorios';
+    }
+
+    if (excedeLimite({ codigo, nome, categoria, unidade }, LIMITES.material)) {
+      return 'texto_longo';
     }
 
     const quantidadesValidas = [quantidade, quantidadeMinima].every((valor) => Number.isInteger(valor) && valor >= 0);

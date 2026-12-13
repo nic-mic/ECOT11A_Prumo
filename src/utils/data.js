@@ -35,4 +35,12 @@ function formatarHoraBR(instante) {
   });
 }
 
-module.exports = { formatarDataBR, formatarDataHoraBR, formatarHoraBR };
+// Confere se o texto é uma data real em 'YYYY-MM-DD' (formato do <input
+// type="date">): 30 de fevereiro tem o formato certo, mas não existe.
+function dataValida(texto) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
+  const data = new Date(`${texto}T00:00:00Z`);
+  return !Number.isNaN(data.getTime()) && data.toISOString().startsWith(texto);
+}
+
+module.exports = { dataValida, formatarDataBR, formatarDataHoraBR, formatarHoraBR };

@@ -5,22 +5,22 @@
 <form method="POST" action="/almoxarifado" novalidate>
   <div class="campo">
     <label for="novo-material-codigo">Código</label>
-    <input type="text" id="novo-material-codigo" name="codigo" value="<%= modalDados.codigo || '' %>" placeholder="MAT-0001" required />
+    <input type="text" id="novo-material-codigo" name="codigo" maxlength="<%= LIMITES.material.codigo %>" value="<%= modalDados.codigo || '' %>" placeholder="MAT-0001" required />
   </div>
 
   <div class="campo">
     <label for="novo-material-nome">Nome</label>
-    <input type="text" id="novo-material-nome" name="nome" value="<%= modalDados.nome || '' %>" required />
+    <input type="text" id="novo-material-nome" name="nome" maxlength="<%= LIMITES.material.nome %>" value="<%= modalDados.nome || '' %>" required />
   </div>
 
   <div class="campo">
     <label for="novo-material-categoria">Categoria</label>
-    <input type="text" id="novo-material-categoria" name="categoria" value="<%= modalDados.categoria || '' %>" placeholder="Ex: Cimento, Aço, Hidráulica" />
+    <input type="text" id="novo-material-categoria" name="categoria" maxlength="<%= LIMITES.material.categoria %>" value="<%= modalDados.categoria || '' %>" placeholder="Ex: Cimento, Aço, Hidráulica" />
   </div>
 
   <div class="campo">
     <label for="novo-material-unidade">Unidade</label>
-    <input type="text" id="novo-material-unidade" name="unidade" value="<%= modalDados.unidade || '' %>" placeholder="sacos, m³, un" required />
+    <input type="text" id="novo-material-unidade" name="unidade" maxlength="<%= LIMITES.material.unidade %>" value="<%= modalDados.unidade || '' %>" placeholder="sacos, m³, un" required />
   </div>
 
   <div class="campo">

@@ -4,7 +4,7 @@
 <form method="POST" action="/obras/<%= obraId %>/etapas/<%= etapa.id %>" novalidate>
   <div class="campo">
     <label for="etapa-nome-<%= etapa.id %>">Nome</label>
-    <input type="text" id="etapa-nome-<%= etapa.id %>" name="nome" value="<%= etapa.nome %>" required />
+    <input type="text" id="etapa-nome-<%= etapa.id %>" name="nome" maxlength="<%= LIMITES.etapa.nome %>" value="<%= etapa.nome %>" required />
   </div>
 
   <div class="campo">

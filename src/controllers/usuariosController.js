@@ -2,6 +2,7 @@ const usuarioRepository = require('../repositories/usuarioRepository');
 const UsuarioService = require('../services/usuarioService');
 const { PERFIS } = require('../utils/perfil');
 const { estaEmBranco } = require('../utils/validacaoUsuario');
+const { MENSAGEM_TEXTO_LONGO } = require('../utils/limites');
 const { renderizarErro } = require('../middlewares/tratarErros');
 
 const usuarioService = new UsuarioService(usuarioRepository);
@@ -13,6 +14,8 @@ const SITUACAO_LABEL = {
 
 const MENSAGEM_POR_MOTIVO = {
   email_invalido: 'Informe um e-mail válido.',
+  texto_longo: MENSAGEM_TEXTO_LONGO,
+  perfil_invalido: 'Escolha um perfil válido.',
   email_em_uso: 'Esse e-mail já está em uso por outro usuário.',
   nao_pode_alterar_proprio_perfil: 'Você não pode alterar o seu próprio perfil.',
   nao_pode_desativar_a_si_mesmo: 'Você não pode desativar a própria conta.',
@@ -20,8 +23,10 @@ const MENSAGEM_POR_MOTIVO = {
 };
 
 // Dado mal preenchido é 400; conflito com outra conta ou regra é 409.
+const MOTIVOS_DE_PREENCHIMENTO = ['email_invalido', 'texto_longo', 'perfil_invalido'];
+
 function statusDaFalha(motivo) {
-  return motivo === 'email_invalido' ? 400 : 409;
+  return MOTIVOS_DE_PREENCHIMENTO.includes(motivo) ? 400 : 409;
 }
 
 function linkDeAtivacao(req, token) {
