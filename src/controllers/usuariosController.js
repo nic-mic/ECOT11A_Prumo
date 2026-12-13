@@ -1,7 +1,7 @@
 const usuarioRepository = require('../repositories/usuarioRepository');
 const UsuarioService = require('../services/usuarioService');
 const { PERFIS } = require('../utils/perfil');
-const { estaEmBranco } = require('../utils/validacaoUsuario');
+const { estaEmBranco } = require('../utils/texto');
 const { MENSAGEM_TEXTO_LONGO } = require('../utils/limites');
 const { renderizarErro } = require('../middlewares/tratarErros');
 

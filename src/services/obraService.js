@@ -1,5 +1,6 @@
 const { LIMITES, excedeLimite } = require('../utils/limites');
 const { dataValida } = require('../utils/data');
+const { estaEmBranco, textoOpcional } = require('../utils/texto');
 const { STATUS_LABEL } = require('../utils/obraStatus');
 
 const ESTADO_REGEX = /^[A-Za-z]{2}$/;
@@ -27,10 +28,10 @@ class ObraService {
     // Toda obra nasce "planejada" — status muda depois, pela tela de detalhe.
     const criada = await this.obraRepository.criar({
       nome,
-      endereco,
-      cidade,
-      estado: estado ? estado.toUpperCase() : null,
-      anotacoes,
+      endereco: textoOpcional(endereco),
+      cidade: textoOpcional(cidade),
+      estado: estaEmBranco(estado) ? null : estado.toUpperCase(),
+      anotacoes: textoOpcional(anotacoes),
       status: 'planejada',
       dataInicio,
       dataFim,
@@ -61,10 +62,10 @@ class ObraService {
 
     const atualizada = await this.obraRepository.atualizar(id, {
       nome,
-      endereco,
-      cidade,
-      estado: estado ? estado.toUpperCase() : null,
-      anotacoes,
+      endereco: textoOpcional(endereco),
+      cidade: textoOpcional(cidade),
+      estado: estaEmBranco(estado) ? null : estado.toUpperCase(),
+      anotacoes: textoOpcional(anotacoes),
       status,
       dataInicio,
       dataFim,
@@ -97,7 +98,7 @@ class ObraService {
   }
 
   validarDados({ nome, endereco, cidade, estado, dataInicio, dataFim }) {
-    if (!nome) {
+    if (estaEmBranco(nome)) {
       return 'nome_obrigatorio';
     }
 
@@ -105,7 +106,7 @@ class ObraService {
       return 'texto_longo';
     }
 
-    if (estado && !ESTADO_REGEX.test(estado)) {
+    if (!estaEmBranco(estado) && !ESTADO_REGEX.test(estado)) {
       return 'estado_invalido';
     }
 

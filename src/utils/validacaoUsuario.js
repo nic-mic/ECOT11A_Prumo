@@ -1,13 +1,9 @@
+const { estaEmBranco } = require('./texto');
 const { LIMITES, MENSAGEM_TEXTO_LONGO, excedeLimite } = require('./limites');
 
 // Regras de validação de nome/e-mail/senha compartilhadas entre o cadastro
 // público (auth) e a definição de senha via link de ativação.
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Só espaços conta como vazio: o `required` do HTML e um simples !valor não pegam.
-function estaEmBranco(valor) {
-  return String(valor ?? '').trim() === '';
-}
 
 // Forma única de gravar e comparar: Ana@Obra.com e ana@obra.com são a mesma conta.
 function normalizarEmail(email) {
@@ -15,7 +11,7 @@ function normalizarEmail(email) {
 }
 
 function validarSenha({ senha, confirmarSenha }) {
-  if (!senha || !confirmarSenha) {
+  if (estaEmBranco(senha) || estaEmBranco(confirmarSenha)) {
     return 'Preencha a senha e a confirmação.';
   }
 
@@ -46,4 +42,4 @@ function validarDadosDeConta({ nome, email, senha, confirmarSenha }) {
   return validarSenha({ senha, confirmarSenha });
 }
 
-module.exports = { validarDadosDeConta, validarSenha, estaEmBranco, normalizarEmail, EMAIL_REGEX };
+module.exports = { validarDadosDeConta, validarSenha, normalizarEmail, EMAIL_REGEX };
