@@ -4,6 +4,7 @@ const usuarioRepository = require('../repositories/usuarioRepository');
 const ObraService = require('../services/obraService');
 const EtapaService = require('../services/etapaService');
 const { STATUS_LABEL, STATUS_ETAPA_LABEL, calcularProgresso } = require('../utils/obraStatus');
+const { MENSAGEM_TEXTO_LONGO } = require('../utils/limites');
 const { renderizarErro } = require('../middlewares/tratarErros');
 
 const obraService = new ObraService(obraRepository, etapaRepository);
@@ -11,6 +12,10 @@ const etapaService = new EtapaService(etapaRepository, obraRepository);
 
 const MENSAGEM_POR_MOTIVO = {
   nome_obrigatorio: 'Informe o nome da obra.',
+  texto_longo: MENSAGEM_TEXTO_LONGO,
+  data_invalida: 'Informe datas válidas.',
+  status_invalido: 'Escolha um status válido.',
+  responsavel_invalido: 'O responsável escolhido não existe mais.',
   estado_invalido: 'Estado deve ser a sigla com 2 letras (ex: SP).',
   prazo_invalido: 'O prazo final não pode ser antes do início.',
   percentual_invalido: 'O percentual da etapa deve ser um número inteiro entre 0 e 100.',
@@ -41,6 +46,7 @@ function calcularTotais(obras) {
     andamento: obras.filter((o) => o.status === 'andamento').length,
     planejadas: obras.filter((o) => o.status === 'planejada').length,
     atrasadas: obras.filter((o) => o.status === 'atrasada').length,
+    concluidas: obras.filter((o) => o.status === 'concluida').length,
   };
 }
 

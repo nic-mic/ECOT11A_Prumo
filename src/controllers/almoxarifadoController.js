@@ -2,12 +2,14 @@ const materialRepository = require('../repositories/materialRepository');
 const movimentacaoRepository = require('../repositories/movimentacaoRepository');
 const obraRepository = require('../repositories/obraRepository');
 const MaterialService = require('../services/materialService');
+const { MENSAGEM_TEXTO_LONGO } = require('../utils/limites');
 const { STATUS_LABEL, statusMaterial } = require('../utils/materialStatus');
 
 const materialService = new MaterialService(materialRepository, movimentacaoRepository, obraRepository);
 
 const MENSAGEM_POR_MOTIVO = {
   campos_obrigatorios: 'Preencha código, nome e unidade.',
+  texto_longo: MENSAGEM_TEXTO_LONGO,
   estoque_invalido: 'As quantidades de estoque devem ser números inteiros, a partir de zero.',
   codigo_em_uso: 'Já existe um material cadastrado com esse código.',
   nao_encontrado: 'Material não encontrado.',

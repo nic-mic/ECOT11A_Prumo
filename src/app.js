@@ -11,6 +11,7 @@ const perfilRoutes = require('./routes/perfilRoutes');
 const definicaoSenhaRoutes = require('./routes/definicaoSenhaRoutes');
 const { perfilLabel, iniciais } = require('./utils/perfil');
 const { formatarDataBR, formatarDataHoraBR } = require('./utils/data');
+const { LIMITES } = require('./utils/limites');
 const { pode } = require('./utils/permissoes');
 const { rotaNaoEncontrada, tratarErros } = require('./middlewares/tratarErros');
 const { PASTA_AVATARES, URL_AVATARES } = require('./utils/armazenamentoAvatares');
@@ -19,6 +20,7 @@ const app = express();
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+app.locals.LIMITES = LIMITES; // maxlength dos formulários
 
 // Impede o navegador de "adivinhar" o tipo de um arquivo pelo conteúdo: uma
 // foto enviada por usuário é sempre tratada como imagem, nunca como página.

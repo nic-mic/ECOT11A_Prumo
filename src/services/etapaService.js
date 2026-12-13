@@ -1,4 +1,18 @@
-const { statusSugerido } = require('../utils/obraStatus');
+const { statusSugerido, STATUS_ETAPA_LABEL } = require('../utils/obraStatus');
+const { LIMITES, excedeLimite } = require('../utils/limites');
+
+// 23503 = violação de chave estrangeira: o responsável não existe (a obra já
+// foi conferida antes de gravar).
+async function gravarComResponsavel(gravar) {
+  try {
+    return { sucesso: true, etapa: await gravar() };
+  } catch (erro) {
+    if (erro.code === '23503') {
+      return { sucesso: false, motivo: 'responsavel_invalido' };
+    }
+    throw erro;
+  }
+}
 
 class EtapaService {
   constructor(etapaRepository, obraRepository) {
@@ -13,6 +27,10 @@ class EtapaService {
   async criar({ obraId, nome, responsavelId, percentual }) {
     if (!nome) {
       return { sucesso: false, motivo: 'nome_obrigatorio' };
+    }
+
+    if (excedeLimite({ nome }, LIMITES.etapa)) {
+      return { sucesso: false, motivo: 'texto_longo' };
     }
 
     if (!this.percentualValido(percentual)) {
@@ -34,9 +52,13 @@ class EtapaService {
       return { sucesso: false, motivo: 'percentual_excede_total' };
     }
 
-    const criada = await this.etapaRepository.criar({ obraId, nome, responsavelId, percentual: percentual || 0 });
-    await this.recalcularStatusObra(obraId);
-    return { sucesso: true, etapa: criada };
+    const resultado = await gravarComResponsavel(() =>
+      this.etapaRepository.criar({ obraId, nome, responsavelId, percentual: percentual || 0 })
+    );
+    if (resultado.sucesso) {
+      await this.recalcularStatusObra(obraId);
+    }
+    return resultado;
   }
 
   // Muda nome e peso. O status da obra não é recalculado, porque ele depende
@@ -44,6 +66,10 @@ class EtapaService {
   async editar({ id, obraId, nome, percentual }) {
     if (!nome) {
       return { sucesso: false, motivo: 'nome_obrigatorio' };
+    }
+
+    if (excedeLimite({ nome }, LIMITES.etapa)) {
+      return { sucesso: false, motivo: 'texto_longo' };
     }
 
     if (!this.percentualValido(percentual)) {
@@ -79,6 +105,10 @@ class EtapaService {
   }
 
   async atualizarStatus(id, status, obraId) {
+    if (!Object.keys(STATUS_ETAPA_LABEL).includes(status)) {
+      return { sucesso: false, motivo: 'status_invalido' };
+    }
+
     if (!(await this.etapaPertenceAObra(id, obraId))) {
       return { sucesso: false, motivo: 'etapa_nao_encontrada' };
     }
@@ -93,8 +123,7 @@ class EtapaService {
       return { sucesso: false, motivo: 'etapa_nao_encontrada' };
     }
 
-    await this.etapaRepository.atualizarResponsavel(id, responsavelId);
-    return { sucesso: true };
+    return gravarComResponsavel(() => this.etapaRepository.atualizarResponsavel(id, responsavelId));
   }
 
   // Uma etapa só é alterada pela obra a que pertence: senão o status

@@ -1,6 +1,9 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { validarSenha, estaEmBranco, normalizarEmail, EMAIL_REGEX } = require('../utils/validacaoUsuario');
+const { LIMITES, excedeLimite } = require('../utils/limites');
+const { PERFIS } = require('../utils/perfil');
+const { dataValida } = require('../utils/data');
 
 const HORAS_VALIDADE_TOKEN = 48;
 
@@ -21,8 +24,9 @@ class UsuarioService {
   // define a própria senha pelo link de ativação retornado aqui.
   async criar({ nome, email: emailInformado, perfil }) {
     const email = normalizarEmail(emailInformado);
-    if (!EMAIL_REGEX.test(email)) {
-      return { sucesso: false, motivo: 'email_invalido' };
+    const erro = this.validarDados({ nome, email, perfil });
+    if (erro) {
+      return { sucesso: false, motivo: erro };
     }
 
     const existente = await this.usuarioRepository.buscarPorEmail(email);
@@ -84,8 +88,9 @@ class UsuarioService {
   // o administrador rebaixe o próprio perfil e fique sem acesso ao painel.
   async atualizar(id, { nome, email: emailInformado, perfil }, { usuarioLogadoId }) {
     const email = normalizarEmail(emailInformado);
-    if (!EMAIL_REGEX.test(email)) {
-      return { sucesso: false, motivo: 'email_invalido' };
+    const erro = this.validarDados({ nome, email, perfil });
+    if (erro) {
+      return { sucesso: false, motivo: erro };
     }
 
     if (id === usuarioLogadoId && perfil !== 'administrador') {
@@ -127,6 +132,14 @@ class UsuarioService {
       return { sucesso: false, motivo: 'email_invalido' };
     }
 
+    if (excedeLimite({ nome, email }, LIMITES.usuario)) {
+      return { sucesso: false, motivo: 'texto_longo' };
+    }
+
+    if (dataAdmissao && !dataValida(dataAdmissao)) {
+      return { sucesso: false, motivo: 'data_invalida' };
+    }
+
     const usuarioComEmail = await this.usuarioRepository.buscarPorEmail(email);
     if (usuarioComEmail && usuarioComEmail.id !== id) {
       return { sucesso: false, motivo: 'email_em_uso' };
@@ -142,7 +155,7 @@ class UsuarioService {
       return { sucesso: false, motivo: 'nao_encontrado' };
     }
 
-    const senhaAtualCorreta = await bcrypt.compare(senhaAtual || '', usuario.senha_hash);
+    const senhaAtualCorreta = await bcrypt.compare(String(senhaAtual ?? ''), usuario.senha_hash);
     if (!senhaAtualCorreta) {
       return { sucesso: false, motivo: 'senha_atual_incorreta' };
     }
@@ -160,6 +173,14 @@ class UsuarioService {
   async atualizarFoto(id, fotoUrl) {
     await this.usuarioRepository.atualizarFoto(id, fotoUrl);
     return { sucesso: true };
+  }
+
+  // Dados que o administrador preenche, na criação e na edição.
+  validarDados({ nome, email, perfil }) {
+    if (!EMAIL_REGEX.test(email)) return 'email_invalido';
+    if (excedeLimite({ nome, email }, LIMITES.usuario)) return 'texto_longo';
+    if (!PERFIS.some(({ valor }) => valor === perfil)) return 'perfil_invalido';
+    return null;
   }
 }
 

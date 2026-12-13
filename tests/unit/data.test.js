@@ -1,4 +1,4 @@
-const { formatarDataBR, formatarDataHoraBR, formatarHoraBR } = require('../../src/utils/data');
+const { dataValida, formatarDataBR, formatarDataHoraBR, formatarHoraBR } = require('../../src/utils/data');
 
 describe('formatarDataBR', () => {
   test('converte YYYY-MM-DD para DD/MM/AAAA', () => {
@@ -7,6 +7,16 @@ describe('formatarDataBR', () => {
 
   test('retorna null para valor vazio', () => {
     expect(formatarDataBR(null)).toBeNull();
+  });
+});
+
+describe('dataValida', () => {
+  test.each(['2026-03-09', '2028-02-29'])('aceita %s', (data) => {
+    expect(dataValida(data)).toBe(true);
+  });
+
+  test.each(['2026-02-30', '2027-02-29', '2026-13-01', '09/03/2026', '20266-01-01', 'amanhã'])('recusa %s', (data) => {
+    expect(dataValida(data)).toBe(false);
   });
 });
 

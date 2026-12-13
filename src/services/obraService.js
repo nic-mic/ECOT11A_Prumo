@@ -1,3 +1,7 @@
+const { LIMITES, excedeLimite } = require('../utils/limites');
+const { dataValida } = require('../utils/data');
+const { STATUS_LABEL } = require('../utils/obraStatus');
+
 const ESTADO_REGEX = /^[A-Za-z]{2}$/;
 
 class ObraService {
@@ -15,7 +19,7 @@ class ObraService {
   }
 
   async criar({ nome, endereco, cidade, estado, anotacoes, dataInicio, dataFim }) {
-    const erro = this.validarDados({ nome, estado, dataInicio, dataFim });
+    const erro = this.validarDados({ nome, endereco, cidade, estado, dataInicio, dataFim });
     if (erro) {
       return { sucesso: false, motivo: erro };
     }
@@ -35,9 +39,13 @@ class ObraService {
   }
 
   async atualizar(id, { nome, endereco, cidade, estado, anotacoes, status, dataInicio, dataFim }) {
-    const erro = this.validarDados({ nome, estado, dataInicio, dataFim });
+    const erro = this.validarDados({ nome, endereco, cidade, estado, dataInicio, dataFim });
     if (erro) {
       return { sucesso: false, motivo: erro };
+    }
+
+    if (!Object.keys(STATUS_LABEL).includes(status)) {
+      return { sucesso: false, motivo: 'status_invalido' };
     }
 
     // RN: uma obra só pode ser concluída se não houver etapas pendentes
@@ -88,13 +96,21 @@ class ObraService {
     return { sucesso: true };
   }
 
-  validarDados({ nome, estado, dataInicio, dataFim }) {
+  validarDados({ nome, endereco, cidade, estado, dataInicio, dataFim }) {
     if (!nome) {
       return 'nome_obrigatorio';
     }
 
+    if (excedeLimite({ nome, endereco, cidade }, LIMITES.obra)) {
+      return 'texto_longo';
+    }
+
     if (estado && !ESTADO_REGEX.test(estado)) {
       return 'estado_invalido';
+    }
+
+    if ([dataInicio, dataFim].some((data) => data && !dataValida(data))) {
+      return 'data_invalida';
     }
 
     if (dataInicio && dataFim && new Date(dataFim) < new Date(dataInicio)) {

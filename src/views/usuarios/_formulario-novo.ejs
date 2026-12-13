@@ -5,12 +5,12 @@
 <form method="POST" action="/usuarios" novalidate>
   <div class="campo">
     <label for="novo-nome">Nome completo</label>
-    <input type="text" id="novo-nome" name="nome" value="<%= modalDados.nome || '' %>" required autocomplete="name" />
+    <input type="text" id="novo-nome" name="nome" maxlength="<%= LIMITES.usuario.nome %>" value="<%= modalDados.nome || '' %>" required autocomplete="name" />
   </div>
 
   <div class="campo">
     <label for="novo-email">E-mail</label>
-    <input type="email" id="novo-email" name="email" value="<%= modalDados.email || '' %>" required autocomplete="email" />
+    <input type="email" id="novo-email" name="email" maxlength="<%= LIMITES.usuario.email %>" value="<%= modalDados.email || '' %>" required autocomplete="email" />
   </div>
 
   <div class="campo">

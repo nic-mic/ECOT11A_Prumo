@@ -1,3 +1,5 @@
+const { LIMITES, MENSAGEM_TEXTO_LONGO, excedeLimite } = require('./limites');
+
 // Regras de validação de nome/e-mail/senha compartilhadas entre o cadastro
 // público (auth) e a definição de senha via link de ativação.
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,6 +37,10 @@ function validarDadosDeConta({ nome, email, senha, confirmarSenha }) {
 
   if (!EMAIL_REGEX.test(email)) {
     return 'Informe um e-mail válido.';
+  }
+
+  if (excedeLimite({ nome, email }, LIMITES.usuario)) {
+    return MENSAGEM_TEXTO_LONGO;
   }
 
   return validarSenha({ senha, confirmarSenha });
