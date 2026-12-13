@@ -28,6 +28,25 @@ No plano gratuito do Render o serviço hiberna sem uso, então o primeiro acesso
 | Gerenciar usuários | sim | não | não |
 | Editar o próprio perfil | sim | sim | sim |
 
+## Regras de negócio
+
+**Obras e etapas**
+- Toda obra começa como "Planejada", e o prazo final não pode ser anterior ao início.
+- A soma dos pesos das etapas de uma obra não passa de 100%. No progresso, etapa concluída conta o peso inteiro e etapa em andamento conta metade.
+- O status da obra acompanha o das etapas. "Atrasada" é marcada pelo administrador e se mantém até todas as etapas terminarem ou ele trocar o status.
+- Uma obra só pode ser concluída sem etapas pendentes e, depois de concluída, não recebe novas etapas.
+- Obra com saída de material registrada não pode ser excluída.
+
+**Estoque**
+- A quantidade só muda por entrada ou saída, e o estoque nunca fica negativo, mesmo com saídas simultâneas.
+- O código do material é único, sem diferenciar maiúsculas de minúsculas.
+- O material fica em alerta quando a quantidade está abaixo do mínimo ou zerada.
+
+**Usuários e acesso**
+- O administrador não define a senha de ninguém: cada pessoa cria a sua por um link válido por 48 horas.
+- O administrador não pode alterar o próprio perfil nem desativar a própria conta.
+- Conta desativada perde o acesso imediatamente, mesmo com a sessão aberta.
+
 ## Tecnologias
 
 Node.js 20, Express, EJS (renderização no servidor), PostgreSQL 16 com `pg` (SQL puro), `express-session`, `bcryptjs`, `multer`, Jest, Supertest e Docker Compose. Publicado no Render.
@@ -60,27 +79,13 @@ npm run test:integracao     # integração, contra um banco prumo_test
 npm run test:cobertura      # todos, com relatório em coverage/
 ```
 
-São 277 testes (151 de unidade e 126 de integração), com cobertura de 95% das linhas e 84% dos ramos. O comando de cobertura falha abaixo de 90% das linhas ou 80% dos ramos.
+São 388 testes (175 de unidade e 213 de integração), com cobertura de 97% das linhas e 91% dos ramos. O comando de cobertura falha abaixo de 90% das linhas ou 80% dos ramos.
 
 ## Deploy
 
 O arquivo `render.yaml` descreve o serviço web e o banco no Render (New > Blueprint). A cada inicialização, o schema é aplicado, o administrador é garantido e os dados de demonstração são carregados se o banco estiver vazio.
 
-Em produção a senha do administrador vem de `SEED_ADMIN_SENHA`. Para redefini-la, altere essa variável, adicione `REDEFINIR_SENHA_ADMIN=true`, reinicie o serviço e, depois de entrar, remova `REDEFINIR_SENHA_ADMIN`.
-
-## Variáveis de ambiente
-
-| Variável | Uso |
-|---|---|
-| `DATABASE_URL` | Conexão com o PostgreSQL |
-| `SESSION_SECRET` | Assinatura do cookie de sessão |
-| `PORT` | Porta HTTP (padrão 3000) |
-| `NODE_ENV` | `production` ativa cookie seguro e exige `SEED_ADMIN_SENHA` |
-| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_SENHA`, `SEED_ADMIN_NOME` | Conta do administrador criada pelo seed |
-| `REDEFINIR_SENHA_ADMIN` | Com `true`, regrava a senha do administrador e desbloqueia a conta |
-| `SEED_DEMO_SENHA` | Senha das contas de demonstração (padrão `prumo2026`) |
-| `PASTA_AVATARES` | Pasta das fotos de perfil |
-| `TEST_DATABASE_URL` | Banco dos testes de integração (nome deve terminar em `_test`) |
+Em produção, a senha do administrador e os demais segredos são configurados no painel do Render e não ficam no repositório. As configurações aceitas estão em `.env.example`.
 
 ## Estrutura de pastas
 
