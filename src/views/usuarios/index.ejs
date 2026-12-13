@@ -25,20 +25,20 @@
       </div>
       <% } %>
 
-      <div class="card">
+      <div class="card" data-filtravel>
         <div class="barra-ferramentas">
           <div class="abas abas-barra-ferramentas" role="tablist">
-            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todos <span class="aba-contagem"><%= totais.todos %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Administradores <span class="aba-contagem"><%= totais.administradores %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Almoxarifes <span class="aba-contagem"><%= totais.almoxarifes %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Trabalhadores <span class="aba-contagem"><%= totais.trabalhadores %></span></button>
+            <button type="button" class="aba aba-ativa" role="tab" data-filtro="" aria-selected="true">Todos <span class="aba-contagem"><%= totais.todos %></span></button>
+            <button type="button" class="aba" role="tab" data-filtro="administrador" aria-selected="false">Administradores <span class="aba-contagem"><%= totais.administradores %></span></button>
+            <button type="button" class="aba" role="tab" data-filtro="almoxarife" aria-selected="false">Almoxarifes <span class="aba-contagem"><%= totais.almoxarifes %></span></button>
+            <button type="button" class="aba" role="tab" data-filtro="trabalhador" aria-selected="false">Trabalhadores <span class="aba-contagem"><%= totais.trabalhadores %></span></button>
           </div>
 
           <label class="campo-busca">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
               <circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/>
             </svg>
-            <input type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuário" />
+            <input type="search" data-busca placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuário" />
           </label>
         </div>
 
@@ -55,7 +55,7 @@
             </thead>
             <tbody>
               <% usuarios.forEach((usuario) => { %>
-              <tr>
+              <tr data-grupo="<%= usuario.perfil %>" data-texto="<%= usuario.nome %> <%= usuario.email %>">
                 <td class="tabela-celula-principal">
                   <div class="celula-usuario">
                     <span class="avatar"><%= iniciais(usuario.nome) %></span>
@@ -87,6 +87,7 @@
             </tbody>
           </table>
         </div>
+        <p class="texto-vazio" data-sem-resultado hidden>Nenhum usuário encontrado com esse filtro.</p>
       </div>
     </main>
   </div>
@@ -98,7 +99,7 @@
     corpoDados: { modalErro, modalDados, perfis }
   }) %>
 
-  <script src="/js/abas-secundarias.js"></script>
+  <script src="/js/filtro-tabela.js"></script>
   <script src="/js/modal.js"></script>
   <% if (modalErro) { %>
   <script>

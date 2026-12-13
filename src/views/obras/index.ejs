@@ -11,20 +11,20 @@
         ? { titulo: 'Obras', acaoTexto: '+ Nova obra', acaoModalAlvo: 'modal-nova-obra' }
         : { titulo: 'Obras' }) %>
 
-      <div class="card">
+      <div class="card" data-filtravel>
         <div class="barra-ferramentas">
           <div class="abas abas-barra-ferramentas" role="tablist">
-            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todas <span class="aba-contagem"><%= totais.todas %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Planejadas <span class="aba-contagem"><%= totais.planejadas %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Em andamento <span class="aba-contagem"><%= totais.andamento %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Atrasadas <span class="aba-contagem"><%= totais.atrasadas %></span></button>
+            <button type="button" class="aba aba-ativa" role="tab" data-filtro="" aria-selected="true">Todas <span class="aba-contagem"><%= totais.todas %></span></button>
+            <button type="button" class="aba" role="tab" data-filtro="planejada" aria-selected="false">Planejadas <span class="aba-contagem"><%= totais.planejadas %></span></button>
+            <button type="button" class="aba" role="tab" data-filtro="andamento" aria-selected="false">Em andamento <span class="aba-contagem"><%= totais.andamento %></span></button>
+            <button type="button" class="aba" role="tab" data-filtro="atrasada" aria-selected="false">Atrasadas <span class="aba-contagem"><%= totais.atrasadas %></span></button>
           </div>
 
           <label class="campo-busca">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
               <circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/>
             </svg>
-            <input type="search" placeholder="Buscar por obra ou endereço" aria-label="Buscar obra" />
+            <input type="search" data-busca placeholder="Buscar por obra ou endereço" aria-label="Buscar obra" />
           </label>
         </div>
 
@@ -43,7 +43,7 @@
             </thead>
             <tbody>
               <% obras.forEach((obra) => { %>
-              <tr>
+              <tr data-grupo="<%= obra.status %>" data-texto="<%= [obra.nome, obra.endereco, obra.cidade, obra.estado].filter(Boolean).join(' ') %>">
                 <td class="tabela-celula-principal">
                   <a href="/obras/<%= obra.id %>" class="link-celula">
                     <strong><%= obra.nome %></strong>
@@ -66,6 +66,7 @@
             </tbody>
           </table>
         </div>
+        <p class="texto-vazio" data-sem-resultado hidden>Nenhuma obra encontrada com esse filtro.</p>
         <% } %>
       </div>
     </main>
@@ -80,7 +81,7 @@
   }) %>
   <% } %>
 
-  <script src="/js/abas-secundarias.js"></script>
+  <script src="/js/filtro-tabela.js"></script>
   <script src="/js/modal.js"></script>
   <% if (modalErro) { %>
   <script>
