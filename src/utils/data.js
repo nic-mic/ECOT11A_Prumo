@@ -25,4 +25,14 @@ function formatarDataHoraBR(instante) {
   });
 }
 
-module.exports = { formatarDataBR, formatarDataHoraBR };
+// 'HH:MM' no horário de Brasília — ex.: até quando o login está bloqueado.
+function formatarHoraBR(instante) {
+  if (!instante) return null;
+  return new Date(instante).toLocaleTimeString('pt-BR', {
+    timeZone: FUSO_EXIBICAO,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+module.exports = { formatarDataBR, formatarDataHoraBR, formatarHoraBR };

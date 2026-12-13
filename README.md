@@ -46,7 +46,7 @@ O nome vem do **prumo**, ferramenta de construção formada por um peso preso a 
 
 ### Regras de negócio
 
-- **Bloqueio de login:** após 5 tentativas incorretas seguidas, a conta fica bloqueada por 15 minutos.
+- **Bloqueio de login:** após 5 tentativas incorretas seguidas, a conta fica bloqueada por 15 minutos. A tela de login avisa a regra a cada senha errada e, durante o bloqueio, mostra a partir de que horas é possível tentar de novo.
 - **Cadastro público** (`/cadastro`) sempre cria a conta como *Trabalhador* — outros perfis só são atribuídos pelo administrador.
 - **Conta criada pelo administrador** não tem senha: o próprio usuário a define por um **link de ativação** válido por 48 horas, que só pode ser usado uma vez.
 - O administrador **não pode alterar o próprio perfil nem desativar a própria conta** (evita ficar sem nenhum administrador).
@@ -154,9 +154,9 @@ npm run test:cobertura       # todos + relatório de cobertura (gera coverage/in
 
 | Tipo | Quantidade | O que verifica |
 |---|---:|---|
-| Unidade | 149 | Regras de negócio dos serviços (com repositório falso em memória) e funções utilitárias |
+| Unidade | 151 | Regras de negócio dos serviços (com repositório falso em memória) e funções utilitárias |
 | Integração | 126 | Fluxos completos via HTTP até o banco real: login e bloqueio, permissões por perfil (telas e operações), CRUD de obras/etapas/materiais/usuários, ativação por link, upload de foto, painel, transação de estoque e tratamento de erros |
-| **Total** | **275** | Cobertura de **95%** das linhas e **83%** dos ramos de `src/` |
+| **Total** | **277** | Cobertura de **95%** das linhas e **83%** dos ramos de `src/` |
 
 Os testes de integração usam um banco separado (`prumo_test`), recriado a cada execução a partir de `src/db/schema.sql`. Uma trava recusa qualquer banco cujo nome não termine em `_test`, então o banco de desenvolvimento nunca é apagado. O comando de cobertura falha se ela cair abaixo de 90% das linhas ou 80% dos ramos.
 

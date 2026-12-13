@@ -108,6 +108,9 @@ describe('Login (/login)', () => {
 
     expect(resposta.status).toBe(401);
     expect(resposta.text).toContain('Muitas tentativas incorretas.');
+    // Mostra o horário de desbloqueio, em Brasília (o mesmo que o banco gravou).
+    const salvo = await buscarUm("SELECT to_char(bloqueado_until AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS hora FROM usuarios WHERE email = 'ana@obra.com'");
+    expect(resposta.text).toContain(`tente novamente a partir das ${salvo.hora}`);
   });
 
   test('senha errada responde 401 e incrementa o contador de tentativas', async () => {
@@ -117,6 +120,7 @@ describe('Login (/login)', () => {
 
     expect(resposta.status).toBe(401);
     expect(resposta.text).toContain('Usuário ou senha inválidos.');
+    expect(resposta.text).toContain('após 5 tentativas incorretas seguidas, a conta fica bloqueada por 15 minutos');
 
     const salvo = await buscarUm('SELECT tentativas_falhas FROM usuarios WHERE id = $1', [usuario.id]);
     expect(salvo.tentativas_falhas).toBe(1);
@@ -145,6 +149,7 @@ describe('Login (/login)', () => {
     const comSenhaCerta = await tentarLogin('ana@obra.com', SENHA_PADRAO);
     expect(comSenhaCerta.status).toBe(401);
     expect(comSenhaCerta.text).toContain('Muitas tentativas incorretas.');
+    expect(comSenhaCerta.text).toContain('bloqueada por 15 minutos');
   });
 
   test('conta desativada não consegue entrar', async () => {
