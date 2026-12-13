@@ -2,7 +2,12 @@ const pool = require('../db/pool');
 
 const usuarioRepository = {
   async buscarPorEmail(email) {
-    const { rows } = await pool.query('SELECT * FROM usuarios WHERE email = $1', [email]);
+    // lower() encontra também contas antigas, gravadas com maiúsculas. Se duas
+    // só diferirem nisso, vale a de grafia idêntica à informada.
+    const { rows } = await pool.query(
+      'SELECT * FROM usuarios WHERE lower(email) = lower($1) ORDER BY (email = $1) DESC, id LIMIT 1',
+      [email]
+    );
     return rows[0] || null;
   },
 

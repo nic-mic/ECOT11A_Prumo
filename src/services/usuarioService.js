@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { validarSenha, estaEmBranco, EMAIL_REGEX } = require('../utils/validacaoUsuario');
+const { validarSenha, estaEmBranco, normalizarEmail, EMAIL_REGEX } = require('../utils/validacaoUsuario');
 
 const HORAS_VALIDADE_TOKEN = 48;
 
@@ -19,7 +19,12 @@ class UsuarioService {
 
   // O administrador escolhe nome/e-mail/perfil, mas NÃO a senha — o usuário
   // define a própria senha pelo link de ativação retornado aqui.
-  async criar({ nome, email, perfil }) {
+  async criar({ nome, email: emailInformado, perfil }) {
+    const email = normalizarEmail(emailInformado);
+    if (!EMAIL_REGEX.test(email)) {
+      return { sucesso: false, motivo: 'email_invalido' };
+    }
+
     const existente = await this.usuarioRepository.buscarPorEmail(email);
 
     if (existente) {
@@ -77,7 +82,12 @@ class UsuarioService {
 
   // usuarioLogadoId: quem está fazendo a alteração — usado pra impedir que
   // o administrador rebaixe o próprio perfil e fique sem acesso ao painel.
-  async atualizar(id, { nome, email, perfil }, { usuarioLogadoId }) {
+  async atualizar(id, { nome, email: emailInformado, perfil }, { usuarioLogadoId }) {
+    const email = normalizarEmail(emailInformado);
+    if (!EMAIL_REGEX.test(email)) {
+      return { sucesso: false, motivo: 'email_invalido' };
+    }
+
     if (id === usuarioLogadoId && perfil !== 'administrador') {
       return { sucesso: false, motivo: 'nao_pode_alterar_proprio_perfil' };
     }
@@ -107,11 +117,12 @@ class UsuarioService {
 
   // Autoatualização pela tela de Perfil — sem campo perfil (papel), que só
   // um administrador muda.
-  async atualizarDadosProprios(id, { nome, email, dataAdmissao }) {
-    if (estaEmBranco(nome) || estaEmBranco(email)) {
+  async atualizarDadosProprios(id, { nome, email: emailInformado, dataAdmissao }) {
+    if (estaEmBranco(nome) || estaEmBranco(emailInformado)) {
       return { sucesso: false, motivo: 'campos_obrigatorios' };
     }
 
+    const email = normalizarEmail(emailInformado);
     if (!EMAIL_REGEX.test(email)) {
       return { sucesso: false, motivo: 'email_invalido' };
     }

@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { dadosDeSessao } = require('../utils/sessao');
+const { normalizarEmail } = require('../utils/validacaoUsuario');
 
 const MAX_TENTATIVAS = 5;
 const BLOQUEIO_MINUTOS = 15;
@@ -10,7 +11,9 @@ class AuthService {
   }
 
   async autenticar(email, senha) {
-    const usuario = await this.usuarioRepository.buscarPorEmail(email);
+    // Grafia mantida de propósito: o repositório já ignora maiúsculas e usa a
+    // forma digitada para desempatar contas antigas parecidas.
+    const usuario = await this.usuarioRepository.buscarPorEmail(String(email ?? '').trim());
 
     if (!usuario) {
       return { sucesso: false, motivo: 'credenciais_invalidas' };
@@ -62,7 +65,8 @@ class AuthService {
 
   // Cadastro público: sempre entra como "trabalhador" (menor privilégio).
   // Administrador e almoxarife só são atribuídos depois, pelo painel de usuários.
-  async registrar({ nome, email, senha }) {
+  async registrar({ nome, email: emailInformado, senha }) {
+    const email = normalizarEmail(emailInformado);
     const existente = await this.usuarioRepository.buscarPorEmail(email);
 
     if (existente) {

@@ -12,11 +12,17 @@ const SITUACAO_LABEL = {
 };
 
 const MENSAGEM_POR_MOTIVO = {
+  email_invalido: 'Informe um e-mail válido.',
   email_em_uso: 'Esse e-mail já está em uso por outro usuário.',
   nao_pode_alterar_proprio_perfil: 'Você não pode alterar o seu próprio perfil.',
   nao_pode_desativar_a_si_mesmo: 'Você não pode desativar a própria conta.',
   nao_encontrado: 'Usuário não encontrado.',
 };
+
+// Dado mal preenchido é 400; conflito com outra conta ou regra é 409.
+function statusDaFalha(motivo) {
+  return motivo === 'email_invalido' ? 400 : 409;
+}
 
 function linkDeAtivacao(req, token) {
   return `${req.protocol}://${req.get('host')}/definir-senha/${token}`;
@@ -67,7 +73,7 @@ async function postCriar(req, res) {
 
   if (!resultado.sucesso) {
     const erro = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível criar o usuário.';
-    return renderLista(req, res, { status: 409, modalErro: erro, modalDados: dados });
+    return renderLista(req, res, { status: statusDaFalha(resultado.motivo), modalErro: erro, modalDados: dados });
   }
 
   req.session.flashNovoUsuario = {
@@ -105,7 +111,7 @@ async function postAtualizar(req, res) {
 
   if (!resultado.sucesso) {
     const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível atualizar o usuário.';
-    return res.status(409).render('usuarios/editar', {
+    return res.status(statusDaFalha(resultado.motivo)).render('usuarios/editar', {
       paginaAtiva: 'usuarios',
       perfis: PERFIS,
       erro: mensagem,

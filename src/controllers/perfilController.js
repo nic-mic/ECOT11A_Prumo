@@ -36,9 +36,6 @@ async function postAtualizarDados(req, res) {
     return res.redirect(`/perfil?erro=${encodeURIComponent(mensagem)}`);
   }
 
-  // Mantém a sessão coerente com o que a sidebar mostra, sem precisar de novo login.
-  req.session.usuario.nome = nome;
-  req.session.usuario.email = email;
   res.redirect(`/perfil?sucesso=${encodeURIComponent('Dados atualizados.')}`);
 }
 
