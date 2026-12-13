@@ -29,17 +29,54 @@ class EtapaService {
       return { sucesso: false, motivo: 'obra_concluida' };
     }
 
-    // RN: a soma dos pesos das etapas de uma obra nunca passa de 100 — senão
-    // o progresso (ver utils/obraStatus.js) perde o sentido.
     const etapasExistentes = await this.etapaRepository.listarPorObra(obraId);
-    const pesoAtual = etapasExistentes.reduce((total, etapa) => total + Number(etapa.percentual || 0), 0);
-    if (pesoAtual + Number(percentual || 0) > 100) {
+    if (this.excedePesoTotal(etapasExistentes, percentual)) {
       return { sucesso: false, motivo: 'percentual_excede_total' };
     }
 
     const criada = await this.etapaRepository.criar({ obraId, nome, responsavelId, percentual: percentual || 0 });
     await this.recalcularStatusObra(obraId);
     return { sucesso: true, etapa: criada };
+  }
+
+  // Muda nome e peso. O status da obra não é recalculado, porque ele depende
+  // só do status das etapas, que a edição não altera.
+  async editar({ id, obraId, nome, percentual }) {
+    if (!nome) {
+      return { sucesso: false, motivo: 'nome_obrigatorio' };
+    }
+
+    if (!this.percentualValido(percentual)) {
+      return { sucesso: false, motivo: 'percentual_invalido' };
+    }
+
+    const etapas = await this.etapaRepository.listarPorObra(obraId);
+    if (!etapas.some((etapa) => etapa.id === id)) {
+      return { sucesso: false, motivo: 'etapa_nao_encontrada' };
+    }
+
+    // O peso antigo da própria etapa sai da conta, senão reduzir o peso de
+    // uma etapa numa obra já em 100% seria recusado.
+    const outrasEtapas = etapas.filter((etapa) => etapa.id !== id);
+    if (this.excedePesoTotal(outrasEtapas, percentual)) {
+      return { sucesso: false, motivo: 'percentual_excede_total' };
+    }
+
+    await this.etapaRepository.atualizar(id, obraId, { nome, percentual: percentual || 0 });
+    return { sucesso: true };
+  }
+
+  // Remover uma etapa muda a lista da qual o status da obra é derivado (RN03):
+  // por exemplo, excluir a única etapa pendente deixa a obra concluída.
+  async excluir({ id, obraId }) {
+    const etapas = await this.etapaRepository.listarPorObra(obraId);
+    if (!etapas.some((etapa) => etapa.id === id)) {
+      return { sucesso: false, motivo: 'etapa_nao_encontrada' };
+    }
+
+    await this.etapaRepository.excluir(id, obraId);
+    await this.recalcularStatusObra(obraId);
+    return { sucesso: true };
   }
 
   async atualizarStatus(id, status, obraId) {
@@ -60,6 +97,13 @@ class EtapaService {
   async recalcularStatusObra(obraId) {
     const etapas = await this.etapaRepository.listarPorObra(obraId);
     await this.obraRepository.atualizarStatus(obraId, statusSugerido(etapas));
+  }
+
+  // RN07: a soma dos pesos das etapas de uma obra nunca passa de 100 — senão
+  // o progresso (ver utils/obraStatus.js) perde o sentido.
+  excedePesoTotal(etapas, percentual) {
+    const pesoAtual = etapas.reduce((total, etapa) => total + Number(etapa.percentual || 0), 0);
+    return pesoAtual + Number(percentual || 0) > 100;
   }
 
   percentualValido(percentual) {

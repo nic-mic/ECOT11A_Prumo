@@ -20,7 +20,20 @@ const MENSAGEM_POR_MOTIVO = {
   obra_concluida: 'Essa obra já foi concluída — não recebe novas etapas.',
   nao_encontrada: 'Obra não encontrada.',
   obra_possui_movimentacoes: 'Essa obra tem movimentações de estoque vinculadas — não é possível excluir.',
+  etapa_nao_encontrada: 'Etapa não encontrada nessa obra.',
 };
+
+// Mesmos motivos, mas a falta de nome aqui é da etapa, não da obra.
+const MENSAGEM_ETAPA_POR_MOTIVO = { ...MENSAGEM_POR_MOTIVO, nome_obrigatorio: 'Informe o nome da etapa.' };
+
+function redirecionarComErroEtapa(res, obraId, motivo, padrao) {
+  const mensagem = MENSAGEM_ETAPA_POR_MOTIVO[motivo] || padrao;
+  return res.redirect(`/obras/${obraId}?erroEtapa=${encodeURIComponent(mensagem)}`);
+}
+
+function lerPercentual(valor) {
+  return valor === '' || valor === undefined ? 0 : Number(valor);
+}
 
 function calcularTotais(obras) {
   return {
@@ -108,12 +121,41 @@ async function postCriarEtapa(req, res) {
     obraId,
     nome,
     responsavelId: responsavelId ? Number(responsavelId) : null,
-    percentual: percentual === '' ? 0 : Number(percentual),
+    percentual: lerPercentual(percentual),
   });
 
   if (!resultado.sucesso) {
-    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível adicionar a etapa.';
-    return res.redirect(`/obras/${obraId}?erroEtapa=${encodeURIComponent(mensagem)}`);
+    return redirecionarComErroEtapa(res, obraId, resultado.motivo, 'Não foi possível adicionar a etapa.');
+  }
+
+  res.redirect(`/obras/${obraId}`);
+}
+
+async function postEditarEtapa(req, res) {
+  const obraId = Number(req.params.id);
+  const { nome, percentual } = req.body;
+
+  const resultado = await etapaService.editar({
+    id: Number(req.params.etapaId),
+    obraId,
+    nome,
+    percentual: lerPercentual(percentual),
+  });
+
+  if (!resultado.sucesso) {
+    return redirecionarComErroEtapa(res, obraId, resultado.motivo, 'Não foi possível salvar a etapa.');
+  }
+
+  res.redirect(`/obras/${obraId}`);
+}
+
+async function postExcluirEtapa(req, res) {
+  const obraId = Number(req.params.id);
+
+  const resultado = await etapaService.excluir({ id: Number(req.params.etapaId), obraId });
+
+  if (!resultado.sucesso) {
+    return redirecionarComErroEtapa(res, obraId, resultado.motivo, 'Não foi possível excluir a etapa.');
   }
 
   res.redirect(`/obras/${obraId}`);
@@ -156,6 +198,8 @@ module.exports = {
   postAtualizar,
   postExcluir,
   postCriarEtapa,
+  postEditarEtapa,
+  postExcluirEtapa,
   postAtualizarEtapaStatus,
   postAtualizarEtapaResponsavel,
 };

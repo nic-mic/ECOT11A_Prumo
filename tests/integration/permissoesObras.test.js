@@ -73,6 +73,15 @@ describe.each(['almoxarife', 'trabalhador'])('Perfil %s (não administrador)', (
     expect(await contar('etapas')).toBe(1);
   });
 
+  test('não edita nem exclui etapa', async () => {
+    const edicao = await agente.post(`/obras/${obra.id}/etapas/${etapa.id}`).type('form').send({ nome: 'Trocada', percentual: '10' });
+    const exclusao = await agente.post(`/obras/${obra.id}/etapas/${etapa.id}/excluir`);
+
+    expect(edicao.status).toBe(403);
+    expect(exclusao.status).toBe(403);
+    expect(await buscarUm('SELECT nome FROM etapas WHERE id = $1', [etapa.id])).toEqual({ nome: 'Fundação' });
+  });
+
   test('a tela de detalhe não mostra formulários de edição', async () => {
     const { text } = await agente.get(`/obras/${obra.id}`);
 
@@ -80,6 +89,8 @@ describe.each(['almoxarife', 'trabalhador'])('Perfil %s (não administrador)', (
     expect(text).not.toContain('Excluir obra');
     expect(text).not.toContain('Adicionar etapa');
     expect(text).not.toContain(`/etapas/${etapa.id}/responsavel`);
+    expect(text).not.toContain(`modal-editar-etapa-${etapa.id}`);
+    expect(text).not.toContain(`/etapas/${etapa.id}/excluir`);
   });
 
   test('a lista de obras não oferece "+ Nova obra"', async () => {
