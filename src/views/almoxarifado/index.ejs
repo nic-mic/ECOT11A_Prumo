@@ -27,19 +27,19 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-filtravel>
         <div class="barra-ferramentas">
           <div class="abas abas-barra-ferramentas" role="tablist">
-            <button type="button" class="aba aba-ativa" role="tab" aria-selected="true">Todos <span class="aba-contagem"><%= totais.cadastrados %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Estoque baixo <span class="aba-contagem"><%= totais.estoqueBaixo %></span></button>
-            <button type="button" class="aba" role="tab" aria-selected="false">Sem estoque <span class="aba-contagem"><%= totais.semEstoque %></span></button>
+            <button type="button" class="aba aba-ativa" role="tab" data-filtro="" aria-selected="true">Todos <span class="aba-contagem"><%= totais.cadastrados %></span></button>
+            <button type="button" class="aba" role="tab" data-filtro="estoque-baixo" aria-selected="false">Estoque baixo <span class="aba-contagem"><%= totais.estoqueBaixo %></span></button>
+            <button type="button" class="aba" role="tab" data-filtro="sem-estoque" aria-selected="false">Sem estoque <span class="aba-contagem"><%= totais.semEstoque %></span></button>
           </div>
 
           <label class="campo-busca">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
               <circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/>
             </svg>
-            <input type="search" placeholder="Buscar por código ou material" aria-label="Buscar material" />
+            <input type="search" data-busca placeholder="Buscar por código ou material" aria-label="Buscar material" />
           </label>
         </div>
 
@@ -61,7 +61,7 @@
             </thead>
             <tbody>
               <% materiais.forEach((material) => { %>
-              <tr>
+              <tr data-grupo="<%= material.status %>" data-texto="<%= material.codigo %> <%= material.nome %>">
                 <td class="mono"><%= material.codigo %></td>
                 <td><%= material.nome %></td>
                 <td><%= material.categoria || '—' %></td>
@@ -82,6 +82,7 @@
             </tbody>
           </table>
         </div>
+        <p class="texto-vazio" data-sem-resultado hidden>Nenhum material encontrado com esse filtro.</p>
         <% } %>
       </div>
     </main>
@@ -124,7 +125,7 @@
   }) %>
   <% }) %>
 
-  <script src="/js/abas-secundarias.js"></script>
+  <script src="/js/filtro-tabela.js"></script>
   <script src="/js/modal.js"></script>
   <% if (modalErro) { %>
   <script>

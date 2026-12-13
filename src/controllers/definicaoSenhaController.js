@@ -5,39 +5,32 @@ const { validarSenha } = require('../utils/validacaoUsuario');
 const usuarioService = new UsuarioService(usuarioRepository);
 
 const MENSAGEM_POR_MOTIVO = {
-  token_invalido: 'Esse link é inválido ou já foi usado.',
+  token_invalido: 'Esse link é inválido ou expirou.',
   token_expirado: 'Esse link expirou. Peça um novo ao administrador.',
+  inativo: 'Esta conta foi desativada. Fale com um administrador.',
 };
 
-async function tokenAindaValido(token) {
-  const usuario = await usuarioRepository.buscarPorTokenDefinicaoSenha(token);
-  if (!usuario) return { valido: false, usuario: null };
-
-  const expirado = usuario.token_definicao_senha_expira && new Date(usuario.token_definicao_senha_expira) < new Date();
-  return { valido: !expirado, usuario };
+function renderLinkRecusado(res, motivo, status = 200) {
+  res.status(status).render('auth/definir-senha', { tokenValido: false, nome: null, erro: MENSAGEM_POR_MOTIVO[motivo] });
 }
 
 async function getDefinirSenha(req, res) {
-  const { valido, usuario } = await tokenAindaValido(req.params.token);
+  const { sucesso, motivo, usuario } = await usuarioService.verificarToken(req.params.token);
 
-  res.render('auth/definir-senha', {
-    tokenValido: valido,
-    nome: usuario ? usuario.nome : null,
-    erro: valido ? null : 'Esse link é inválido ou expirou.',
-  });
+  if (!sucesso) {
+    return renderLinkRecusado(res, motivo);
+  }
+
+  res.render('auth/definir-senha', { tokenValido: true, nome: usuario.nome, erro: null });
 }
 
 async function postDefinirSenha(req, res) {
   const { token } = req.params;
   const { senha, confirmarSenha } = req.body;
 
-  const { valido, usuario } = await tokenAindaValido(token);
-  if (!valido) {
-    return res.status(400).render('auth/definir-senha', {
-      tokenValido: false,
-      nome: null,
-      erro: 'Esse link é inválido ou expirou.',
-    });
+  const { sucesso, motivo, usuario } = await usuarioService.verificarToken(token);
+  if (!sucesso) {
+    return renderLinkRecusado(res, motivo, 400);
   }
 
   const erroValidacao = validarSenha({ senha, confirmarSenha });
@@ -47,9 +40,9 @@ async function postDefinirSenha(req, res) {
 
   const resultado = await usuarioService.definirSenha(token, senha);
 
+  // O link pode ter sido usado ou a conta desativada entre a verificação e a gravação.
   if (!resultado.sucesso) {
-    const erro = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível definir a senha.';
-    return res.status(400).render('auth/definir-senha', { tokenValido: false, nome: null, erro });
+    return renderLinkRecusado(res, resultado.motivo, 400);
   }
 
   req.session.usuario = resultado.usuario;

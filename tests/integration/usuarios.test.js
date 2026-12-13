@@ -87,6 +87,30 @@ describe('Ativação pelo link (/definir-senha/:token)', () => {
     expect(salvo.senha_hash).toBeNull();
   });
 
+  test('conta desativada não define senha nem entra pelo link; reativada, o link volta a servir', async () => {
+    const { agente } = await entrarComo('administrador');
+    await agente.post('/usuarios').type('form').send({ nome: 'Rui', email: 'rui@obra.com', perfil: 'administrador' });
+    const rui = await buscarUm("SELECT * FROM usuarios WHERE email = 'rui@obra.com'");
+    const link = `/definir-senha/${rui.token_definicao_senha}`;
+    const senhas = { senha: 'senha-do-rui', confirmarSenha: 'senha-do-rui' };
+    await agente.post(`/usuarios/${rui.id}/situacao`).type('form').send({ ativo: 'false' });
+
+    const visitante = request.agent(app);
+    const pagina = await visitante.get(link);
+    const envio = await visitante.post(link).type('form').send(senhas);
+
+    expect(pagina.text).toContain('Esta conta foi desativada. Fale com um administrador.');
+    expect(pagina.text).not.toContain('name="senha"');
+    expect(envio.status).toBe(400);
+    expect((await visitante.get('/')).headers.location).toBe('/login');
+    expect((await buscarUm('SELECT senha_hash FROM usuarios WHERE id = $1', [rui.id])).senha_hash).toBeNull();
+
+    await agente.post(`/usuarios/${rui.id}/situacao`).type('form').send({ ativo: 'true' });
+    const envioAposReativar = await visitante.post(link).type('form').send(senhas);
+    expect(envioAposReativar.headers.location).toBe('/');
+    expect((await visitante.get('/usuarios')).status).toBe(200);
+  });
+
   test('token inexistente mostra a mensagem de link inválido', async () => {
     const resposta = await request(app).get('/definir-senha/token-que-nao-existe');
 

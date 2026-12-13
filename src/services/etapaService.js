@@ -69,8 +69,7 @@ class EtapaService {
   // Remover uma etapa muda a lista da qual o status da obra é derivado (RN03):
   // por exemplo, excluir a única etapa pendente deixa a obra concluída.
   async excluir({ id, obraId }) {
-    const etapas = await this.etapaRepository.listarPorObra(obraId);
-    if (!etapas.some((etapa) => etapa.id === id)) {
+    if (!(await this.etapaPertenceAObra(id, obraId))) {
       return { sucesso: false, motivo: 'etapa_nao_encontrada' };
     }
 
@@ -80,14 +79,29 @@ class EtapaService {
   }
 
   async atualizarStatus(id, status, obraId) {
+    if (!(await this.etapaPertenceAObra(id, obraId))) {
+      return { sucesso: false, motivo: 'etapa_nao_encontrada' };
+    }
+
     await this.etapaRepository.atualizarStatus(id, status);
     await this.recalcularStatusObra(obraId);
     return { sucesso: true };
   }
 
-  async atualizarResponsavel(id, responsavelId) {
+  async atualizarResponsavel(id, responsavelId, obraId) {
+    if (!(await this.etapaPertenceAObra(id, obraId))) {
+      return { sucesso: false, motivo: 'etapa_nao_encontrada' };
+    }
+
     await this.etapaRepository.atualizarResponsavel(id, responsavelId);
     return { sucesso: true };
+  }
+
+  // Uma etapa só é alterada pela obra a que pertence: senão o status
+  // recalculado seria o da obra errada.
+  async etapaPertenceAObra(id, obraId) {
+    const etapas = await this.etapaRepository.listarPorObra(obraId);
+    return etapas.some((etapa) => etapa.id === id);
   }
 
   // Status da obra sugerido só pela linha de etapas (ver utils/obraStatus.js)

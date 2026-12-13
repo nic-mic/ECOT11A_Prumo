@@ -82,6 +82,19 @@ describe('AuthService.autenticar', () => {
     expect(resultado.motivo).toBe('bloqueado');
   });
 
+  test('bloqueio vencido recomeça a contagem: são mais 5 tentativas até bloquear de novo', async () => {
+    const repositorio = novoRepositorio({ tentativas_falhas: 5, bloqueado_until: new Date(Date.now() - 1000) });
+    const service = new AuthService(repositorio);
+    const motivos = [];
+
+    for (let i = 0; i < 5; i += 1) {
+      motivos.push((await service.autenticar('tecnico@prumo.local', 'senha-errada')).motivo);
+    }
+
+    expect(motivos).toEqual([...Array(4).fill('credenciais_invalidas'), 'bloqueado']);
+    expect(repositorio.estadoAtual().tentativas_falhas).toBe(5);
+  });
+
   test('zera as tentativas falhas depois de um login bem-sucedido', async () => {
     const repositorio = novoRepositorio();
     const service = new AuthService(repositorio);

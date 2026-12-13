@@ -1,4 +1,6 @@
 const bcrypt = require('bcryptjs');
+const { dadosDeSessao } = require('../utils/sessao');
+const { normalizarEmail } = require('../utils/validacaoUsuario');
 
 const MAX_TENTATIVAS = 5;
 const BLOQUEIO_MINUTOS = 15;
@@ -9,7 +11,9 @@ class AuthService {
   }
 
   async autenticar(email, senha) {
-    const usuario = await this.usuarioRepository.buscarPorEmail(email);
+    // Grafia mantida de propósito: o repositório já ignora maiúsculas e usa a
+    // forma digitada para desempatar contas antigas parecidas.
+    const usuario = await this.usuarioRepository.buscarPorEmail(String(email ?? '').trim());
 
     if (!usuario) {
       return { sucesso: false, motivo: 'credenciais_invalidas' };
@@ -32,7 +36,10 @@ class AuthService {
     const senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
 
     if (!senhaValida) {
-      const tentativas = usuario.tentativas_falhas + 1;
+      // Chegar aqui com bloqueado_until preenchido é ter um bloqueio já
+      // vencido: a contagem recomeça, senão um único erro bloquearia de novo.
+      const falhasAnteriores = usuario.bloqueado_until ? 0 : usuario.tentativas_falhas;
+      const tentativas = falhasAnteriores + 1;
 
       if (tentativas >= MAX_TENTATIVAS) {
         const bloqueadoUntil = new Date(Date.now() + BLOQUEIO_MINUTOS * 60 * 1000);
@@ -48,13 +55,7 @@ class AuthService {
 
     return {
       sucesso: true,
-      usuario: {
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        perfil: usuario.perfil,
-        fotoUrl: usuario.foto_url,
-      },
+      usuario: dadosDeSessao(usuario),
     };
   }
 
@@ -64,7 +65,8 @@ class AuthService {
 
   // Cadastro público: sempre entra como "trabalhador" (menor privilégio).
   // Administrador e almoxarife só são atribuídos depois, pelo painel de usuários.
-  async registrar({ nome, email, senha }) {
+  async registrar({ nome, email: emailInformado, senha }) {
+    const email = normalizarEmail(emailInformado);
     const existente = await this.usuarioRepository.buscarPorEmail(email);
 
     if (existente) {

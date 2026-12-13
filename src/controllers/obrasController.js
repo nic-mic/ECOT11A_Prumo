@@ -162,19 +162,31 @@ async function postExcluirEtapa(req, res) {
 }
 
 async function postAtualizarEtapaStatus(req, res) {
-  const { id: obraId, etapaId } = req.params;
+  const obraId = Number(req.params.id);
   const { status } = req.body;
 
-  await etapaService.atualizarStatus(Number(etapaId), status, Number(obraId));
+  const resultado = await etapaService.atualizarStatus(Number(req.params.etapaId), status, obraId);
+
+  if (!resultado.sucesso) {
+    return redirecionarComErroEtapa(res, obraId, resultado.motivo, 'Não foi possível atualizar a etapa.');
+  }
 
   res.redirect(`/obras/${obraId}`);
 }
 
 async function postAtualizarEtapaResponsavel(req, res) {
-  const { id: obraId, etapaId } = req.params;
+  const obraId = Number(req.params.id);
   const { responsavelId } = req.body;
 
-  await etapaService.atualizarResponsavel(Number(etapaId), responsavelId ? Number(responsavelId) : null);
+  const resultado = await etapaService.atualizarResponsavel(
+    Number(req.params.etapaId),
+    responsavelId ? Number(responsavelId) : null,
+    obraId
+  );
+
+  if (!resultado.sucesso) {
+    return redirecionarComErroEtapa(res, obraId, resultado.motivo, 'Não foi possível atualizar o responsável.');
+  }
 
   res.redirect(`/obras/${obraId}`);
 }

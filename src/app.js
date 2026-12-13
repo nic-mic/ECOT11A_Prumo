@@ -20,6 +20,13 @@ const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+// Impede o navegador de "adivinhar" o tipo de um arquivo pelo conteúdo: uma
+// foto enviada por usuário é sempre tratada como imagem, nunca como página.
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  next();
+});
+
 app.use(express.urlencoded({ extended: true }));
 app.use(URL_AVATARES, express.static(PASTA_AVATARES));
 app.use(express.static(path.join(__dirname, '..', 'public')));

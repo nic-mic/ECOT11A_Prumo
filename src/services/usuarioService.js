@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { validarSenha, EMAIL_REGEX } = require('../utils/validacaoUsuario');
+const { validarSenha, estaEmBranco, normalizarEmail, EMAIL_REGEX } = require('../utils/validacaoUsuario');
 
 const HORAS_VALIDADE_TOKEN = 48;
 
@@ -19,7 +19,12 @@ class UsuarioService {
 
   // O administrador escolhe nome/e-mail/perfil, mas NÃO a senha — o usuário
   // define a própria senha pelo link de ativação retornado aqui.
-  async criar({ nome, email, perfil }) {
+  async criar({ nome, email: emailInformado, perfil }) {
+    const email = normalizarEmail(emailInformado);
+    if (!EMAIL_REGEX.test(email)) {
+      return { sucesso: false, motivo: 'email_invalido' };
+    }
+
     const existente = await this.usuarioRepository.buscarPorEmail(email);
 
     if (existente) {
@@ -38,18 +43,34 @@ class UsuarioService {
     return { sucesso: true, usuario: { id: criado.id, nome, email, perfil }, token };
   }
 
-  // Passo em que o usuário convidado define a própria senha pelo link.
-  async definirSenha(token, senha) {
+  // O link só serve para conta ativa e dentro do prazo — usado tanto para
+  // exibir o formulário quanto para gravar a senha.
+  async verificarToken(token) {
     const usuario = await this.usuarioRepository.buscarPorTokenDefinicaoSenha(token);
 
     if (!usuario) {
       return { sucesso: false, motivo: 'token_invalido' };
     }
 
+    if (!usuario.ativo) {
+      return { sucesso: false, motivo: 'inativo' };
+    }
+
     if (usuario.token_definicao_senha_expira && new Date(usuario.token_definicao_senha_expira) < new Date()) {
       return { sucesso: false, motivo: 'token_expirado' };
     }
 
+    return { sucesso: true, usuario };
+  }
+
+  // Passo em que o usuário convidado define a própria senha pelo link.
+  async definirSenha(token, senha) {
+    const verificacao = await this.verificarToken(token);
+    if (!verificacao.sucesso) {
+      return verificacao;
+    }
+
+    const { usuario } = verificacao;
     const senhaHash = await bcrypt.hash(senha, 10);
     await this.usuarioRepository.definirSenha(usuario.id, senhaHash);
 
@@ -61,7 +82,12 @@ class UsuarioService {
 
   // usuarioLogadoId: quem está fazendo a alteração — usado pra impedir que
   // o administrador rebaixe o próprio perfil e fique sem acesso ao painel.
-  async atualizar(id, { nome, email, perfil }, { usuarioLogadoId }) {
+  async atualizar(id, { nome, email: emailInformado, perfil }, { usuarioLogadoId }) {
+    const email = normalizarEmail(emailInformado);
+    if (!EMAIL_REGEX.test(email)) {
+      return { sucesso: false, motivo: 'email_invalido' };
+    }
+
     if (id === usuarioLogadoId && perfil !== 'administrador') {
       return { sucesso: false, motivo: 'nao_pode_alterar_proprio_perfil' };
     }
@@ -91,11 +117,12 @@ class UsuarioService {
 
   // Autoatualização pela tela de Perfil — sem campo perfil (papel), que só
   // um administrador muda.
-  async atualizarDadosProprios(id, { nome, email, dataAdmissao }) {
-    if (!nome || !email) {
+  async atualizarDadosProprios(id, { nome, email: emailInformado, dataAdmissao }) {
+    if (estaEmBranco(nome) || estaEmBranco(emailInformado)) {
       return { sucesso: false, motivo: 'campos_obrigatorios' };
     }
 
+    const email = normalizarEmail(emailInformado);
     if (!EMAIL_REGEX.test(email)) {
       return { sucesso: false, motivo: 'email_invalido' };
     }

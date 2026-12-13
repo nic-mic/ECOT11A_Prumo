@@ -11,10 +11,13 @@ function perfilLabel(perfil) {
   return ROTULOS[perfil] || perfil;
 }
 
+// Nome em branco vira '' em vez de erro: o avatar aparece em toda tela, e um
+// único registro ruim não pode derrubar a página inteira.
 function iniciais(nome) {
   return nome
     .trim()
     .split(/\s+/)
+    .filter(Boolean)
     .slice(0, 2)
     .map((parte) => parte[0].toUpperCase())
     .join('');
