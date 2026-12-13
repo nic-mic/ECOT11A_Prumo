@@ -248,6 +248,7 @@ button {
   color: var(--text);
   font-family: inherit;
   font-size: 13px;
+  max-width: 140px; /* nome comprido é cortado em vez de alargar a tabela */
 }
 
 .form-etapa {
@@ -261,7 +262,13 @@ button {
 
 .campo-etapa {
   flex: 1;
+  min-width: 0;
   margin-top: 0;
+}
+
+/* Sem isto o seletor teria a largura do maior nome da lista. */
+.campo-etapa select {
+  width: 100%;
 }
 
 .campo-erro input {
@@ -1091,6 +1098,14 @@ dialog.modal::backdrop {
 
 @media (max-width: 1100px) {
   .grade-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tela da obra: a tabela de etapas, com os seletores, precisa de mais largura
+   que a do painel — empilha antes, senão os dados da obra saem da tela. */
+@media (max-width: 1400px) {
+  .grade-obra {
     grid-template-columns: 1fr;
   }
 }

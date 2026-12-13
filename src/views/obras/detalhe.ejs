@@ -23,7 +23,13 @@
         <span class="mono"><%= progresso %>% concluído</span>
       </div>
 
-      <div class="grade-dashboard">
+      <%# Fora do card: em telas menores os dados da obra ficam abaixo das etapas,
+          e o aviso passaria despercebido. %>
+      <% if (erro) { %>
+      <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
+      <% } %>
+
+      <div class="grade-dashboard grade-obra">
         <div class="card">
           <div class="card-titulo-linha">
             <h2>Etapas</h2>
@@ -132,10 +138,6 @@
           <div class="card-titulo-linha">
             <h2>Dados da obra</h2>
           </div>
-
-          <% if (erro) { %>
-          <div class="alerta alerta-erro" role="alert"><span><%= erro %></span></div>
-          <% } %>
 
           <% if (!podeGerenciar) { %>
           <%- include('_dados-somente-leitura', { obra, statusLabel }) %>
