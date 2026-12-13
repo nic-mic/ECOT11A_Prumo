@@ -1,5 +1,6 @@
 const { LIMITES, excedeLimite } = require('../utils/limites');
 const { dataValida } = require('../utils/data');
+const { estaEmBranco } = require('../utils/validacaoUsuario');
 const { STATUS_LABEL } = require('../utils/obraStatus');
 
 const ESTADO_REGEX = /^[A-Za-z]{2}$/;
@@ -97,7 +98,7 @@ class ObraService {
   }
 
   validarDados({ nome, endereco, cidade, estado, dataInicio, dataFim }) {
-    if (!nome) {
+    if (estaEmBranco(nome)) {
       return 'nome_obrigatorio';
     }
 

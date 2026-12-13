@@ -2,7 +2,7 @@
 // iniciais (avatar) — um cadastro público derrubava a tela de Usuários.
 const request = require('supertest');
 const app = require('../../src/app');
-const { limparBanco, criarUsuario, buscarUm, encerrarBanco } = require('./helpers/banco');
+const { limparBanco, criarUsuario, criarObra, buscarUm, encerrarBanco } = require('./helpers/banco');
 const { entrarComo } = require('./helpers/sessao');
 
 const NOME_EM_BRANCO = '   ';
@@ -58,5 +58,27 @@ describe('Nome só com espaços', () => {
     await criarUsuario({ nome: NOME_EM_BRANCO });
 
     expect((await admin.get('/usuarios')).status).toBe(200);
+  });
+});
+
+describe('Nome da obra só com espaços', () => {
+  test('é recusado na criação', async () => {
+    const { agente } = await entrarComo('administrador');
+
+    const resposta = await agente.post('/obras').type('form').send({ nome: NOME_EM_BRANCO });
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.text).toContain('Informe o nome da obra.');
+    expect(await buscarUm('SELECT id FROM obras')).toBeNull();
+  });
+
+  test('é recusado na edição e mantém o nome anterior', async () => {
+    const { agente } = await entrarComo('administrador');
+    const obra = await criarObra({ nome: 'Ponte' });
+
+    const resposta = await agente.post(`/obras/${obra.id}`).type('form').send({ nome: NOME_EM_BRANCO, status: 'planejada' });
+
+    expect(decodeURIComponent(resposta.headers.location)).toContain('Informe o nome da obra.');
+    expect((await buscarUm('SELECT nome FROM obras')).nome).toBe('Ponte');
   });
 });
