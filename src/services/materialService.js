@@ -1,6 +1,11 @@
 const { estaEmBranco, textoOpcional } = require('../utils/texto');
 const { LIMITES, excedeLimite } = require('../utils/limites');
 
+// Espaço sobrando nas pontas não diferencia um código de outro.
+function normalizarCodigo(codigo) {
+  return String(codigo ?? '').trim();
+}
+
 class MaterialService {
   constructor(materialRepository, movimentacaoRepository, obraRepository) {
     this.materialRepository = materialRepository;
@@ -16,7 +21,8 @@ class MaterialService {
     return this.materialRepository.buscarPorId(id);
   }
 
-  async criar({ codigo, nome, categoria, unidade, quantidade, quantidadeMinima }) {
+  async criar({ codigo: codigoInformado, nome, categoria, unidade, quantidade, quantidadeMinima }) {
+    const codigo = normalizarCodigo(codigoInformado);
     const erro = this.validarDados({ codigo, nome, categoria, unidade, quantidade, quantidadeMinima });
     if (erro) {
       return { sucesso: false, motivo: erro };
@@ -38,7 +44,8 @@ class MaterialService {
     return { sucesso: true, material: criado };
   }
 
-  async atualizar(id, { codigo, nome, categoria, unidade, quantidadeMinima }) {
+  async atualizar(id, { codigo: codigoInformado, nome, categoria, unidade, quantidadeMinima }) {
+    const codigo = normalizarCodigo(codigoInformado);
     const erro = this.validarDados({ codigo, nome, categoria, unidade, quantidadeMinima });
     if (erro) {
       return { sucesso: false, motivo: erro };
