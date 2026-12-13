@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { validarSenha, estaEmBranco, normalizarEmail, EMAIL_REGEX } = require('../utils/validacaoUsuario');
+const { estaEmBranco } = require('../utils/texto');
+const { validarSenha, normalizarEmail, EMAIL_REGEX } = require('../utils/validacaoUsuario');
 const { LIMITES, excedeLimite } = require('../utils/limites');
 const { PERFIS } = require('../utils/perfil');
 const { dataValida } = require('../utils/data');

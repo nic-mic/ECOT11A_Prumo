@@ -1,3 +1,4 @@
+const { estaEmBranco, textoOpcional } = require('../utils/texto');
 const { LIMITES, excedeLimite } = require('../utils/limites');
 
 class MaterialService {
@@ -29,7 +30,7 @@ class MaterialService {
     const criado = await this.materialRepository.criar({
       codigo,
       nome,
-      categoria,
+      categoria: textoOpcional(categoria),
       unidade,
       quantidade: quantidade || 0,
       quantidadeMinima: quantidadeMinima || 0,
@@ -48,7 +49,13 @@ class MaterialService {
       return { sucesso: false, motivo: 'codigo_em_uso' };
     }
 
-    const atualizado = await this.materialRepository.atualizar(id, { codigo, nome, categoria, unidade, quantidadeMinima });
+    const atualizado = await this.materialRepository.atualizar(id, {
+      codigo,
+      nome,
+      categoria: textoOpcional(categoria),
+      unidade,
+      quantidadeMinima,
+    });
     if (!atualizado) {
       return { sucesso: false, motivo: 'nao_encontrado' };
     }
@@ -117,7 +124,7 @@ class MaterialService {
 
   // Quantidade não informada vale zero; informada, precisa ser inteira e >= 0.
   validarDados({ codigo, nome, categoria, unidade, quantidade = 0, quantidadeMinima = 0 }) {
-    if (!codigo || !nome || !unidade) {
+    if ([codigo, nome, unidade].some(estaEmBranco)) {
       return 'campos_obrigatorios';
     }
 

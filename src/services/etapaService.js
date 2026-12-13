@@ -1,4 +1,5 @@
 const { statusSugerido, STATUS_ETAPA_LABEL } = require('../utils/obraStatus');
+const { estaEmBranco } = require('../utils/texto');
 const { LIMITES, excedeLimite } = require('../utils/limites');
 
 // 23503 = violação de chave estrangeira: o responsável não existe (a obra já
@@ -25,7 +26,7 @@ class EtapaService {
   }
 
   async criar({ obraId, nome, responsavelId, percentual }) {
-    if (!nome) {
+    if (estaEmBranco(nome)) {
       return { sucesso: false, motivo: 'nome_obrigatorio' };
     }
 
@@ -64,7 +65,7 @@ class EtapaService {
   // Muda nome e peso. O status da obra não é recalculado, porque ele depende
   // só do status das etapas, que a edição não altera.
   async editar({ id, obraId, nome, percentual }) {
-    if (!nome) {
+    if (estaEmBranco(nome)) {
       return { sucesso: false, motivo: 'nome_obrigatorio' };
     }
 
