@@ -20,6 +20,7 @@ const MENSAGEM_POR_MOTIVO = {
   nao_pode_alterar_proprio_perfil: 'Você não pode alterar o seu próprio perfil.',
   nao_pode_desativar_a_si_mesmo: 'Você não pode desativar a própria conta.',
   nao_encontrado: 'Usuário não encontrado.',
+  senha_ja_definida: 'Esse usuário já definiu a senha, então não precisa de um novo link.',
 };
 
 // Dado mal preenchido é 400; conflito com outra conta ou regra é 409.
@@ -60,8 +61,8 @@ async function renderLista(req, res, { status = 200, erro = null, sucesso = null
 
 async function getUsuarios(req, res) {
   // Flash simples via sessão: sobrevive só ao próximo render e depois some.
-  const sucesso = req.session.flashNovoUsuario || null;
-  delete req.session.flashNovoUsuario;
+  const sucesso = req.session.flashLinkAtivacao || null;
+  delete req.session.flashLinkAtivacao;
 
   return renderLista(req, res, { erro: req.query.erro || null, sucesso });
 }
@@ -81,8 +82,23 @@ async function postCriar(req, res) {
     return renderLista(req, res, { status: statusDaFalha(resultado.motivo), modalErro: erro, modalDados: dados });
   }
 
-  req.session.flashNovoUsuario = {
-    nome: resultado.usuario.nome,
+  req.session.flashLinkAtivacao = {
+    titulo: `Usuário "${resultado.usuario.nome}" criado.`,
+    link: linkDeAtivacao(req, resultado.token),
+  };
+  res.redirect('/usuarios');
+}
+
+async function postNovoLink(req, res) {
+  const resultado = await usuarioService.gerarNovoLink(Number(req.params.id));
+
+  if (!resultado.sucesso) {
+    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || 'Não foi possível gerar o link.';
+    return res.redirect(`/usuarios?erro=${encodeURIComponent(mensagem)}`);
+  }
+
+  req.session.flashLinkAtivacao = {
+    titulo: `Novo link de ativação de "${resultado.usuario.nome}". O anterior deixou de valer.`,
     link: linkDeAtivacao(req, resultado.token),
   };
   res.redirect('/usuarios');
@@ -141,4 +157,4 @@ async function postAlternarSituacao(req, res) {
   res.redirect('/usuarios');
 }
 
-module.exports = { getUsuarios, postCriar, getEditar, postAtualizar, postAlternarSituacao };
+module.exports = { getUsuarios, postCriar, getEditar, postAtualizar, postAlternarSituacao, postNovoLink };

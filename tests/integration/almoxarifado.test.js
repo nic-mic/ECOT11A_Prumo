@@ -37,16 +37,26 @@ describe('Cadastro de material', () => {
     expect(lista.text).toContain('Cimento CP-II');
   });
 
-  test('recusa código repetido com 400', async () => {
+  test.each(['CIM-01', 'cim-01', '  CIM-01 '])('recusa código repetido com 400 (digitado como "%s")', async (codigo) => {
     await criarMaterial({ codigo: 'CIM-01' });
 
-    const resposta = await agente
-      .post('/almoxarifado')
-      .type('form')
-      .send({ codigo: 'CIM-01', nome: 'Outro', unidade: 'kg' });
+    const resposta = await agente.post('/almoxarifado').type('form').send({ codigo, nome: 'Outro', unidade: 'kg' });
 
     expect(resposta.status).toBe(400);
     expect(resposta.text).toContain('Já existe um material cadastrado com esse código.');
+    expect((await buscarUm('SELECT COUNT(*)::int AS n FROM materiais')).n).toBe(1);
+  });
+
+  test('cadastros antigos que só diferem em maiúsculas continuam editáveis', async () => {
+    await criarMaterial({ codigo: 'CIM-01' });
+    const minusculo = await criarMaterial({ codigo: 'cim-01' });
+
+    await agente
+      .post(`/almoxarifado/${minusculo.id}`)
+      .type('form')
+      .send({ codigo: 'cim-01', nome: 'Renomeado', unidade: 'kg', quantidadeMinima: '0' });
+
+    expect((await buscarUm('SELECT nome FROM materiais WHERE id = $1', [minusculo.id])).nome).toBe('Renomeado');
   });
 
   test('recusa material sem campos obrigatórios com 400', async () => {

@@ -1,4 +1,4 @@
-const { limparBanco, criarObra, criarMaterial, buscarUm, encerrarBanco } = require('./helpers/banco');
+const { limparBanco, criarObra, criarMaterial, criarUsuario, buscarUm, encerrarBanco } = require('./helpers/banco');
 const { entrarComo } = require('./helpers/sessao');
 const pool = require('../../src/db/pool');
 
@@ -102,6 +102,21 @@ describe('Etapas da obra', () => {
 
     const etapa = await buscarUm('SELECT * FROM etapas WHERE obra_id = $1', [obra.id]);
     expect(etapa).toMatchObject({ nome: 'Alvenaria', percentual: 30, responsavel_id: usuario.id, status: 'pendente' });
+  });
+
+  test('responsável desativado continua aparecendo só na etapa dele, como inativo', async () => {
+    const obra = await criarObra();
+    const inativo = await criarUsuario({ nome: 'Marcos Lima', ativo: false });
+    await pool.query("INSERT INTO etapas (obra_id, nome, responsavel_id) VALUES ($1, 'Fundação', $2), ($1, 'Telhado', NULL)", [
+      obra.id,
+      inativo.id,
+    ]);
+
+    const { text } = await agente.get(`/obras/${obra.id}`);
+
+    expect(text).toContain(`<option value="${inativo.id}" selected>Marcos Lima</option>`);
+    expect(text.match(/Marcos Lima/g)).toHaveLength(1);
+    expect(text.match(/Usuário inativo/g)).toHaveLength(1);
   });
 
   test('RN: a soma dos pesos das etapas não pode passar de 100%', async () => {

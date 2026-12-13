@@ -12,7 +12,7 @@ function criarMaterialRepositorioFalso(materiaisIniciais = []) {
       return materiais.find((m) => m.id === id) || null;
     },
     async buscarPorCodigo(codigo) {
-      return materiais.find((m) => m.codigo === codigo) || null;
+      return materiais.find((m) => m.codigo.toLowerCase() === codigo.toLowerCase()) || null;
     },
     async criar({ codigo, nome, categoria, unidade, quantidade, quantidadeMinima }) {
       const criado = {
@@ -97,6 +97,17 @@ describe('MaterialService.criar', () => {
 
     expect(resultado.sucesso).toBe(false);
     expect(resultado.motivo).toBe('codigo_em_uso');
+  });
+
+  test('ignora espaços nas pontas do código ao comparar e ao gravar', async () => {
+    const materialRepositorio = criarMaterialRepositorioFalso();
+    const service = new MaterialService(materialRepositorio, criarMovimentacaoRepositorioFalso(materialRepositorio), criarObraRepositorioFalso());
+
+    await service.criar({ codigo: ' MAT-0001 ', nome: 'Cimento', unidade: 'sacos' });
+    const repetido = await service.criar({ codigo: 'mat-0001', nome: 'Outro', unidade: 'sacos' });
+
+    expect(materialRepositorio.estadoAtual()[0].codigo).toBe('MAT-0001');
+    expect(repetido.motivo).toBe('codigo_em_uso');
   });
 });
 

@@ -12,7 +12,13 @@ const materialRepository = {
   },
 
   async buscarPorCodigo(codigo) {
-    const { rows } = await pool.query('SELECT * FROM materiais WHERE codigo = $1', [codigo]);
+    // lower(): CIM-001 e cim-001 são o mesmo material. Se já houver dois
+    // cadastros antigos que só diferem nisso, vale o de grafia idêntica — assim
+    // cada um continua editável.
+    const { rows } = await pool.query(
+      'SELECT * FROM materiais WHERE lower(codigo) = lower($1) ORDER BY (codigo = $1) DESC, id LIMIT 1',
+      [codigo]
+    );
     return rows[0] || null;
   },
 

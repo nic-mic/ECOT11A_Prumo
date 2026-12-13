@@ -62,6 +62,19 @@ const usuarioRepository = {
     return rows[0] || null;
   },
 
+  // A condição no UPDATE garante que só conta ainda sem senha recebe link novo,
+  // mesmo se a pessoa ativar a conta nesse meio-tempo (aí retorna null).
+  async renovarTokenDefinicaoSenha(id, { token, tokenExpira }) {
+    const { rows } = await pool.query(
+      `UPDATE usuarios
+       SET token_definicao_senha = $1, token_definicao_senha_expira = $2
+       WHERE id = $3 AND senha_hash IS NULL
+       RETURNING id`,
+      [token, tokenExpira, id]
+    );
+    return rows[0] || null;
+  },
+
   async buscarPorTokenDefinicaoSenha(token) {
     const { rows } = await pool.query('SELECT * FROM usuarios WHERE token_definicao_senha = $1', [token]);
     return rows[0] || null;

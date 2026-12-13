@@ -989,7 +989,9 @@ dialog.modal::backdrop {
   font-weight: 600;
 }
 
-.tabela-celula-principal span {
+/* O avatar também é <span> e fica nesta célula: sem a exceção, perderia a cor
+   e a centralização das iniciais. */
+.tabela-celula-principal span:not(.avatar) {
   display: block;
   font-size: 12px;
   color: var(--text-muted);

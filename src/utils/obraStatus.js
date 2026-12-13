@@ -33,21 +33,21 @@ function calcularProgresso(etapas) {
   return Math.min(100, Math.round(soma));
 }
 
-// Status sugerido a partir só da linha de etapas (sem olhar data nenhuma):
+// Status sugerido a partir da linha de etapas (sem olhar data nenhuma):
 //   - planejada: nenhuma etapa cadastrada, ou nenhuma saiu do lugar ainda
 //   - andamento: pelo menos uma etapa em andamento ou concluída, mas não todas
 //   - concluida: todas as etapas estão concluídas
-// "Atrasada" não entra aqui de propósito — não dá pra derivar isso só da
-// lista de etapas, então esse estado só é alcançado por edição manual (ver
-// obrasController/obraService), e volta a ser sugerido assim que qualquer
-// etapa for criada ou mudar de status.
-function statusSugerido(etapas) {
-  if (etapas.length === 0) {
-    return 'planejada';
+// "Atrasada" não dá pra derivar da lista de etapas: só é marcada à mão pelo
+// administrador (ver obraService). Por isso, uma vez marcada, é preservada —
+// avançar uma etapa não tira o atraso da obra. Ela só sai quando todas as
+// etapas são concluídas ou quando o administrador troca o status.
+function statusSugerido(etapas, statusAtual) {
+  if (etapas.length > 0 && etapas.every((etapa) => etapa.status === 'concluida')) {
+    return 'concluida';
   }
 
-  if (etapas.every((etapa) => etapa.status === 'concluida')) {
-    return 'concluida';
+  if (statusAtual === 'atrasada') {
+    return 'atrasada';
   }
 
   const algumaEmProgresso = etapas.some((etapa) => ['andamento', 'concluida'].includes(etapa.status));

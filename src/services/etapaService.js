@@ -134,13 +134,14 @@ class EtapaService {
     return etapas.some((etapa) => etapa.id === id);
   }
 
-  // Status da obra sugerido só pela linha de etapas (ver utils/obraStatus.js)
-  // — roda sozinho a cada etapa criada ou com status trocado. É só uma
-  // sugestão: quem usa o sistema pode sobrescrever na tela da obra, só que
-  // essa escolha manual vale até a próxima etapa mudar de novo.
+  // Status da obra sugerido pela linha de etapas (ver utils/obraStatus.js) —
+  // roda sozinho a cada etapa criada, excluída ou com status trocado. O
+  // administrador pode sobrescrever na tela da obra: "atrasada" é preservada;
+  // os outros status valem até a próxima etapa mudar de novo.
   async recalcularStatusObra(obraId) {
+    const obra = await this.obraRepository.buscarPorId(obraId);
     const etapas = await this.etapaRepository.listarPorObra(obraId);
-    await this.obraRepository.atualizarStatus(obraId, statusSugerido(etapas));
+    await this.obraRepository.atualizarStatus(obraId, statusSugerido(etapas, obra.status));
   }
 
   // RN07: a soma dos pesos das etapas de uma obra nunca passa de 100 — senão

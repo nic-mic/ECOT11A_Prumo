@@ -12,7 +12,7 @@ No plano gratuito do Render o serviço hiberna sem uso, então o primeiro acesso
 ## Funcionalidades
 
 - Login com bloqueio de 15 minutos após 5 tentativas incorretas seguidas, avisado na tela
-- Cadastro público (sempre como Trabalhador) e criação de usuários pelo administrador, com ativação por link
+- Cadastro público (sempre como Trabalhador) e criação de usuários pelo administrador, com ativação por link (o administrador pode gerar um novo se o primeiro se perder ou expirar)
 - Obras com etapas, peso de cada etapa no progresso e status calculado automaticamente
 - Almoxarifado com entradas e saídas de material, saída sempre vinculada a uma obra e alerta de estoque baixo
 - Painel com resumo das obras, gráfico por status e alertas de estoque
