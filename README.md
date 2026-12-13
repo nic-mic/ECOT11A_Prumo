@@ -46,7 +46,7 @@ O nome vem do **prumo**, ferramenta de construção formada por um peso preso a 
 
 ### Regras de negócio
 
-- **Bloqueio de login:** após 5 tentativas incorretas seguidas, a conta fica bloqueada por 15 minutos.
+- **Bloqueio de login:** após 5 tentativas incorretas seguidas, a conta fica bloqueada por 15 minutos. A tela de login avisa a regra a cada senha errada e, durante o bloqueio, mostra a partir de que horas é possível tentar de novo.
 - **Cadastro público** (`/cadastro`) sempre cria a conta como *Trabalhador* — outros perfis só são atribuídos pelo administrador.
 - **Conta criada pelo administrador** não tem senha: o próprio usuário a define por um **link de ativação** válido por 48 horas, que só pode ser usado uma vez.
 - O administrador **não pode alterar o próprio perfil nem desativar a própria conta** (evita ficar sem nenhum administrador).
@@ -136,6 +136,7 @@ O arquivo [`render.yaml`](render.yaml) descreve a publicação no [Render](https
 
 A cada inicialização, `npm run start:render` aplica o schema (`src/db/migrar.js`, seguro de repetir), garante o usuário administrador e carrega os dados de demonstração se o banco estiver vazio. Em produção:
 
+- **esqueceu a senha do administrador?** Em *Environment*, defina a nova senha em `SEED_ADMIN_SENHA`, adicione `REDEFINIR_SENHA_ADMIN=true` e salve (o serviço reinicia). Depois de entrar, apague `REDEFINIR_SENHA_ADMIN`, senão a senha volta a ser sobrescrita a cada reinício;
 - a senha padrão `admin123` **não é aceita** — sem `SEED_ADMIN_SENHA` o start falha, e a senha nunca vai para o log;
 - o cookie de sessão é `Secure`/`HttpOnly`/`SameSite=Lax`, atrás do proxy HTTPS do Render;
 - no plano gratuito o serviço "dorme" após um tempo sem acesso (o primeiro acesso depois disso demora alguns segundos) e as fotos de perfil enviadas não são permanentes, pois não há disco persistente — em um plano pago, basta montar um disco e apontar `PASTA_AVATARES` para ele.
@@ -153,9 +154,9 @@ npm run test:cobertura       # todos + relatório de cobertura (gera coverage/in
 
 | Tipo | Quantidade | O que verifica |
 |---|---:|---|
-| Unidade | 149 | Regras de negócio dos serviços (com repositório falso em memória) e funções utilitárias |
+| Unidade | 151 | Regras de negócio dos serviços (com repositório falso em memória) e funções utilitárias |
 | Integração | 126 | Fluxos completos via HTTP até o banco real: login e bloqueio, permissões por perfil (telas e operações), CRUD de obras/etapas/materiais/usuários, ativação por link, upload de foto, painel, transação de estoque e tratamento de erros |
-| **Total** | **275** | Cobertura de **95%** das linhas e **83%** dos ramos de `src/` |
+| **Total** | **277** | Cobertura de **95%** das linhas e **83%** dos ramos de `src/` |
 
 Os testes de integração usam um banco separado (`prumo_test`), recriado a cada execução a partir de `src/db/schema.sql`. Uma trava recusa qualquer banco cujo nome não termine em `_test`, então o banco de desenvolvimento nunca é apagado. O comando de cobertura falha se ela cair abaixo de 90% das linhas ou 80% dos ramos.
 
@@ -169,6 +170,7 @@ Os testes de integração usam um banco separado (`prumo_test`), recriado a cada
 | `NODE_ENV` | — | `production` ativa cookie seguro e exige `SEED_ADMIN_SENHA` |
 | `PASTA_AVATARES` | `public/uploads/avatars` | Onde ficam as fotos de perfil (em produção, aponte para um disco persistente) |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` / `SEED_ADMIN_NOME` | `admin@prumo.local` / `admin123` / `Administrador` | Conta criada pelo `npm run seed` (em produção a senha é obrigatória) |
+| `REDEFINIR_SENHA_ADMIN` | — | Com `true`, o próximo start grava a senha de `SEED_ADMIN_SENHA` no administrador já existente e desbloqueia a conta (recuperação de acesso; remova depois de usar) |
 | `SEED_DEMO_SENHA` | `prumo2026` | Senha das contas de demonstração |
 | `TEST_DATABASE_URL` | `postgres://prumo:prumo@localhost:5432/prumo_test` | Banco dos testes de integração (precisa terminar em `_test`) |
 

@@ -1,4 +1,4 @@
-const { formatarDataBR, formatarDataHoraBR } = require('../../src/utils/data');
+const { formatarDataBR, formatarDataHoraBR, formatarHoraBR } = require('../../src/utils/data');
 
 describe('formatarDataBR', () => {
   test('converte YYYY-MM-DD para DD/MM/AAAA', () => {
@@ -22,5 +22,15 @@ describe('formatarDataHoraBR', () => {
 
   test('retorna null para valor vazio', () => {
     expect(formatarDataHoraBR(null)).toBeNull();
+  });
+});
+
+describe('formatarHoraBR', () => {
+  test('exibe só a hora, no horário de Brasília', () => {
+    expect(formatarHoraBR(new Date('2026-11-30T15:30:00Z'))).toBe('12:30');
+  });
+
+  test('retorna null para valor vazio', () => {
+    expect(formatarHoraBR(null)).toBeNull();
   });
 });

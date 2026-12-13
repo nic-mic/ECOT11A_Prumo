@@ -86,4 +86,8 @@ class AuthService {
   }
 }
 
+// Expostos para as mensagens da tela de login citarem os mesmos valores.
+AuthService.MAX_TENTATIVAS = MAX_TENTATIVAS;
+AuthService.BLOQUEIO_MINUTOS = BLOQUEIO_MINUTOS;
+
 module.exports = AuthService;

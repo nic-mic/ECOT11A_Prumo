@@ -1,15 +1,28 @@
 const AuthService = require('../services/authService');
 const usuarioRepository = require('../repositories/usuarioRepository');
 const { validarDadosDeConta } = require('../utils/validacaoUsuario');
+const { formatarHoraBR } = require('../utils/data');
 
 const authService = new AuthService(usuarioRepository);
 
+const { MAX_TENTATIVAS, BLOQUEIO_MINUTOS } = AuthService;
+
+// A mesma mensagem (e o mesmo aviso) para e-mail inexistente e senha errada:
+// não revela quais e-mails têm conta.
 const MENSAGEM_POR_MOTIVO = {
-  bloqueado: 'Muitas tentativas incorretas. Tente novamente em alguns minutos.',
   inativo: 'Esta conta foi desativada. Fale com um administrador.',
   senha_nao_definida: 'Essa conta ainda não tem senha definida. Use o link de ativação enviado pelo administrador.',
-  credenciais_invalidas: 'Usuário ou senha inválidos.',
+  credenciais_invalidas: `Usuário ou senha inválidos. Atenção: após ${MAX_TENTATIVAS} tentativas incorretas seguidas, a conta fica bloqueada por ${BLOQUEIO_MINUTOS} minutos.`,
 };
+
+function mensagemDeBloqueio(bloqueadoUntil) {
+  return `Muitas tentativas incorretas. Após ${MAX_TENTATIVAS} erros seguidos, a conta fica bloqueada por ${BLOQUEIO_MINUTOS} minutos — tente novamente a partir das ${formatarHoraBR(bloqueadoUntil)}.`;
+}
+
+function mensagemDeFalha({ motivo, bloqueadoUntil }) {
+  if (motivo === 'bloqueado') return mensagemDeBloqueio(bloqueadoUntil);
+  return MENSAGEM_POR_MOTIVO[motivo] || MENSAGEM_POR_MOTIVO.credenciais_invalidas;
+}
 
 function renderAcesso(res, { modo = 'entrar', erro = null, cadastro = {}, status = 200 } = {}) {
   res.status(status).render('auth/login', { modo, erro, cadastro });
@@ -28,8 +41,7 @@ async function postLogin(req, res) {
   const resultado = await authService.autenticar(email, senha);
 
   if (!resultado.sucesso) {
-    const mensagem = MENSAGEM_POR_MOTIVO[resultado.motivo] || MENSAGEM_POR_MOTIVO.credenciais_invalidas;
-    return renderAcesso(res, { modo: 'entrar', erro: mensagem, status: 401 });
+    return renderAcesso(res, { modo: 'entrar', erro: mensagemDeFalha(resultado), status: 401 });
   }
 
   req.session.usuario = resultado.usuario;
