@@ -4,6 +4,7 @@ const requireAuth = require('../middlewares/requireAuth');
 const requireRole = require('../middlewares/requireRole');
 const { PERMISSOES } = require('../utils/permissoes');
 const obrasController = require('../controllers/obrasController');
+const validarId = require('../middlewares/validarId');
 const { capturarErrosAsync } = require('../middlewares/tratarErros');
 
 const router = express.Router();
@@ -14,6 +15,8 @@ const gerenciar = requireRole(...PERMISSOES.gerenciarObras);
 const atualizarStatusEtapa = requireRole(...PERMISSOES.atualizarStatusEtapa);
 
 router.use(requireAuth);
+router.param('id', validarId);
+router.param('etapaId', validarId);
 
 router.get('/', capturarErrosAsync(obrasController.getObras));
 router.get('/:id', capturarErrosAsync(obrasController.getDetalhe));
