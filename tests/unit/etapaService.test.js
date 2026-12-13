@@ -159,7 +159,7 @@ describe('EtapaService.atualizarResponsavel', () => {
     const service = new EtapaService(etapaRepositorio, obraRepositorio);
 
     const { etapa } = await service.criar({ obraId: 1, nome: 'Fundação' });
-    await service.atualizarResponsavel(etapa.id, 7);
+    await service.atualizarResponsavel(etapa.id, 7, 1);
 
     expect(etapaRepositorio.estadoAtual()[0].responsavel_id).toBe(7);
   });
@@ -170,7 +170,7 @@ describe('EtapaService.atualizarResponsavel', () => {
     const service = new EtapaService(etapaRepositorio, obraRepositorio);
 
     const { etapa } = await service.criar({ obraId: 1, nome: 'Fundação', responsavelId: 7 });
-    await service.atualizarResponsavel(etapa.id, null);
+    await service.atualizarResponsavel(etapa.id, null, 1);
 
     expect(etapaRepositorio.estadoAtual()[0].responsavel_id).toBeNull();
   });
