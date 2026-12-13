@@ -57,6 +57,51 @@ describe('Cadastro de material', () => {
   });
 });
 
+describe('Quantidades inválidas', () => {
+  const MENSAGEM = 'As quantidades de estoque devem ser números inteiros, a partir de zero.';
+
+  test.each([
+    ['mínimo negativo', { quantidadeMinima: '-5' }],
+    ['mínimo decimal', { quantidadeMinima: '1.5' }],
+    ['mínimo que não é número', { quantidadeMinima: 'abc' }],
+    ['estoque inicial negativo', { quantidade: '-5' }],
+    ['estoque inicial decimal', { quantidade: '1.5' }],
+  ])('cadastro com %s é recusado com 400', async (_, quantidades) => {
+    const resposta = await agente
+      .post('/almoxarifado')
+      .type('form')
+      .send({ codigo: 'ARE-01', nome: 'Areia', unidade: 'm3', ...quantidades });
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.text).toContain(MENSAGEM);
+    expect(await buscarUm("SELECT id FROM materiais WHERE codigo = 'ARE-01'")).toBeNull();
+  });
+
+  test('edição com mínimo negativo é recusada e mantém o valor anterior', async () => {
+    const material = await criarMaterial({ quantidadeMinima: 10 });
+
+    const resposta = await agente
+      .post(`/almoxarifado/${material.id}`)
+      .type('form')
+      .send({ codigo: material.codigo, nome: material.nome, unidade: material.unidade, quantidadeMinima: '-1' });
+
+    expect(mensagemDeErro(resposta)).toBe(MENSAGEM);
+    const salvo = await buscarUm('SELECT quantidade_minima FROM materiais WHERE id = $1', [material.id]);
+    expect(salvo.quantidade_minima).toBe(10);
+  });
+
+  test('zero e campo vazio continuam valendo', async () => {
+    const resposta = await agente
+      .post('/almoxarifado')
+      .type('form')
+      .send({ codigo: 'ARE-01', nome: 'Areia', unidade: 'm3', quantidade: '0', quantidadeMinima: '' });
+
+    expect(resposta.headers.location).toBe('/almoxarifado');
+    const salvo = await buscarUm("SELECT quantidade, quantidade_minima FROM materiais WHERE codigo = 'ARE-01'");
+    expect(salvo).toEqual({ quantidade: 0, quantidade_minima: 0 });
+  });
+});
+
 describe('Edição e exclusão de material', () => {
   test('edita os dados do material', async () => {
     const material = await criarMaterial({ codigo: 'ARE-01', nome: 'Areia' });

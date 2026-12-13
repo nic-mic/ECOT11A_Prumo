@@ -14,7 +14,7 @@ class MaterialService {
   }
 
   async criar({ codigo, nome, categoria, unidade, quantidade, quantidadeMinima }) {
-    const erro = this.validarDados({ codigo, nome, unidade });
+    const erro = this.validarDados({ codigo, nome, unidade, quantidade, quantidadeMinima });
     if (erro) {
       return { sucesso: false, motivo: erro };
     }
@@ -36,7 +36,7 @@ class MaterialService {
   }
 
   async atualizar(id, { codigo, nome, categoria, unidade, quantidadeMinima }) {
-    const erro = this.validarDados({ codigo, nome, unidade });
+    const erro = this.validarDados({ codigo, nome, unidade, quantidadeMinima });
     if (erro) {
       return { sucesso: false, motivo: erro };
     }
@@ -113,11 +113,14 @@ class MaterialService {
     return { sucesso: true };
   }
 
-  validarDados({ codigo, nome, unidade }) {
+  // Quantidade não informada vale zero; informada, precisa ser inteira e >= 0.
+  validarDados({ codigo, nome, unidade, quantidade = 0, quantidadeMinima = 0 }) {
     if (!codigo || !nome || !unidade) {
       return 'campos_obrigatorios';
     }
-    return null;
+
+    const quantidadesValidas = [quantidade, quantidadeMinima].every((valor) => Number.isInteger(valor) && valor >= 0);
+    return quantidadesValidas ? null : 'estoque_invalido';
   }
 }
 

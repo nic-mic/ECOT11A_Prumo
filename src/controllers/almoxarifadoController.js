@@ -8,6 +8,7 @@ const materialService = new MaterialService(materialRepository, movimentacaoRepo
 
 const MENSAGEM_POR_MOTIVO = {
   campos_obrigatorios: 'Preencha código, nome e unidade.',
+  estoque_invalido: 'As quantidades de estoque devem ser números inteiros, a partir de zero.',
   codigo_em_uso: 'Já existe um material cadastrado com esse código.',
   nao_encontrado: 'Material não encontrado.',
   tipo_invalido: 'Tipo de movimentação inválido.',
