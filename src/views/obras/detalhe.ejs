@@ -51,6 +51,7 @@
               </thead>
               <tbody>
                 <% etapas.forEach((etapa) => { %>
+                <% const responsavelInativo = etapa.responsavel_id && !responsaveisDisponiveis.some((usuario) => usuario.id === etapa.responsavel_id); %>
                 <tr>
                   <td><%= etapa.nome %></td>
                   <td class="mono"><%= etapa.percentual %>%</td>
@@ -59,12 +60,20 @@
                     <form method="POST" action="/obras/<%= obra.id %>/etapas/<%= etapa.id %>/responsavel">
                       <select name="responsavelId" class="campo-select-linha" data-auto-submit>
                         <option value="">Sem responsável</option>
+                        <%# Responsável desativado não está entre os disponíveis, mas continua
+                            atribuído: sem esta opção a tela diria "Sem responsável". %>
+                        <% if (responsavelInativo) { %>
+                        <option value="<%= etapa.responsavel_id %>" selected><%= etapa.responsavel_nome %></option>
+                        <% } %>
                         <% responsaveisDisponiveis.forEach((usuario) => { %>
                         <option value="<%= usuario.id %>" <%= etapa.responsavel_id === usuario.id ? 'selected' : '' %>>
                           <%= usuario.nome %>
                         </option>
                         <% }) %>
                       </select>
+                      <% if (responsavelInativo) { %>
+                      <span class="campo-ajuda">Usuário inativo</span>
+                      <% } %>
                     </form>
                     <% } else { %>
                     <%= etapa.responsavel_nome || 'Sem responsável' %>
