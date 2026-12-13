@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { dadosDeSessao } = require('../utils/sessao');
 
 const MAX_TENTATIVAS = 5;
 const BLOQUEIO_MINUTOS = 15;
@@ -48,13 +49,7 @@ class AuthService {
 
     return {
       sucesso: true,
-      usuario: {
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        perfil: usuario.perfil,
-        fotoUrl: usuario.foto_url,
-      },
+      usuario: dadosDeSessao(usuario),
     };
   }
 
