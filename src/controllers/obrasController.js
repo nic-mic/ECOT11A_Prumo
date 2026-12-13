@@ -46,6 +46,7 @@ function calcularTotais(obras) {
     andamento: obras.filter((o) => o.status === 'andamento').length,
     planejadas: obras.filter((o) => o.status === 'planejada').length,
     atrasadas: obras.filter((o) => o.status === 'atrasada').length,
+    concluidas: obras.filter((o) => o.status === 'concluida').length,
   };
 }
 

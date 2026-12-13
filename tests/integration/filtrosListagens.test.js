@@ -23,12 +23,15 @@ describe('Filtros das listagens', () => {
     await criarObra({ nome: 'Obra A', status: 'planejada' });
     await criarObra({ nome: 'Obra B', status: 'andamento' });
     await criarObra({ nome: 'Obra C', status: 'atrasada' });
+    await criarObra({ nome: 'Obra D', status: 'concluida' });
+    await criarObra({ nome: 'Obra E', status: 'concluida' });
     await pool.query("UPDATE obras SET endereco = 'Rua das Flores, 10', cidade = 'Campinas' WHERE nome = 'Obra A'");
 
     const { text } = await agente.get('/obras');
 
-    expect(valoresDe(text, 'data-filtro')).toEqual(['', 'planejada', 'andamento', 'atrasada']);
-    expect(valoresDe(text, 'data-grupo')).toEqual(['planejada', 'andamento', 'atrasada']);
+    expect(valoresDe(text, 'data-filtro')).toEqual(['', 'planejada', 'andamento', 'atrasada', 'concluida']);
+    expect(valoresDe(text, 'data-grupo')).toEqual(['planejada', 'andamento', 'atrasada', 'concluida', 'concluida']);
+    expect(text).toMatch(/Concluídas <span class="aba-contagem">2</);
     expect(valoresDe(text, 'data-texto')[0]).toBe('Obra A Rua das Flores, 10 Campinas');
     expect(text).toContain('/js/filtro-tabela.js');
   });
