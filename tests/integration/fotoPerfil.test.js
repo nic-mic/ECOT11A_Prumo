@@ -75,6 +75,32 @@ describe('Foto de perfil', () => {
     expect(await fotoAtual()).toBeNull();
   });
 
+  // O tipo e o nome vêm de quem envia e podem mentir: vale o conteúdo.
+  test.each([
+    ['pagina.html', 'text/html'],
+    ['pagina.html', 'image/png'],
+    ['pagina.png', 'image/png'],
+    ['pagina.svg', 'image/jpeg'],
+  ])('recusa HTML enviado como %s (%s) e não grava nada em disco', async (nomeArquivo, tipo) => {
+    const arquivosAntes = fs.readdirSync(PASTA_AVATARES);
+
+    const resposta = await enviarFoto(Buffer.from('<script>alert(1)</script>'), nomeArquivo, tipo);
+
+    expect(mensagem(resposta, 'erro')).toBe('Envie uma imagem JPG, PNG ou WEBP.');
+    expect(await fotoAtual()).toBeNull();
+    expect(fs.readdirSync(PASTA_AVATARES)).toEqual(arquivosAntes);
+  });
+
+  test('imagem verdadeira com nome .html é salva e servida como imagem', async () => {
+    await enviarFoto(PNG_1X1, 'foto.html', 'image/png');
+
+    const fotoUrl = await fotoAtual();
+    expect(fotoUrl).toMatch(/\.png$/);
+    const imagem = await agente.get(fotoUrl);
+    expect(imagem.headers['content-type']).toBe('image/png');
+    expect(imagem.headers['x-content-type-options']).toBe('nosniff');
+  });
+
   test('recusa imagem acima de 2MB', async () => {
     const resposta = await enviarFoto(DOIS_MB_E_UM_POUCO, 'grande.jpg', 'image/jpeg');
 
