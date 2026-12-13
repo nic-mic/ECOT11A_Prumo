@@ -20,5 +20,6 @@ router.post('/', capturarErrosAsync(usuariosController.postCriar));
 router.get('/:id/editar', capturarErrosAsync(usuariosController.getEditar));
 router.post('/:id', capturarErrosAsync(usuariosController.postAtualizar));
 router.post('/:id/situacao', capturarErrosAsync(usuariosController.postAlternarSituacao));
+router.post('/:id/link-ativacao', capturarErrosAsync(usuariosController.postNovoLink));
 
 module.exports = router;

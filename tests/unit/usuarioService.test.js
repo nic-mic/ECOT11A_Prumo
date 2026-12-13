@@ -31,6 +31,12 @@ function criarRepositorioFalso(usuariosIniciais = []) {
       usuarios.push(criado);
       return criado;
     },
+    async renovarTokenDefinicaoSenha(id, { token, tokenExpira }) {
+      const usuario = usuarios.find((u) => u.id === id && !u.senha_hash);
+      if (!usuario) return null;
+      Object.assign(usuario, { token_definicao_senha: token, token_definicao_senha_expira: tokenExpira });
+      return { id };
+    },
     async buscarPorTokenDefinicaoSenha(token) {
       return usuarios.find((u) => u.token_definicao_senha === token) || null;
     },
@@ -65,6 +71,26 @@ function criarRepositorioFalso(usuariosIniciais = []) {
     estadoAtual: () => usuarios,
   };
 }
+
+describe('UsuarioService.gerarNovoLink', () => {
+  test('troca o token de uma conta pendente: o antigo deixa de valer e o novo vale', async () => {
+    const service = new UsuarioService(criarRepositorioFalso());
+    const { usuario, token: antigo } = await service.criar({ nome: 'Rui', email: 'rui@prumo.local', perfil: 'trabalhador' });
+
+    const resultado = await service.gerarNovoLink(usuario.id);
+
+    expect(resultado.sucesso).toBe(true);
+    expect((await service.verificarToken(antigo)).motivo).toBe('token_invalido');
+    expect((await service.verificarToken(resultado.token)).sucesso).toBe(true);
+  });
+
+  test('recusa conta que já definiu a senha e usuário inexistente', async () => {
+    const service = new UsuarioService(criarRepositorioFalso([{ id: 1, email: 'ana@prumo.local', senha_hash: 'hash' }]));
+
+    expect(await service.gerarNovoLink(1)).toEqual({ sucesso: false, motivo: 'senha_ja_definida' });
+    expect(await service.gerarNovoLink(99)).toEqual({ sucesso: false, motivo: 'nao_encontrado' });
+  });
+});
 
 describe('UsuarioService.criar', () => {
   test('cria usuário pendente (sem senha) com o perfil escolhido pelo administrador', async () => {

@@ -8,6 +8,13 @@ const { dataValida } = require('../utils/data');
 
 const HORAS_VALIDADE_TOKEN = 48;
 
+function gerarTokenDeAtivacao() {
+  return {
+    token: crypto.randomBytes(32).toString('hex'),
+    tokenExpira: new Date(Date.now() + HORAS_VALIDADE_TOKEN * 60 * 60 * 1000),
+  };
+}
+
 class UsuarioService {
   constructor(usuarioRepository) {
     this.usuarioRepository = usuarioRepository;
@@ -36,9 +43,7 @@ class UsuarioService {
       return { sucesso: false, motivo: 'email_em_uso' };
     }
 
-    const token = crypto.randomBytes(32).toString('hex');
-    const tokenExpira = new Date(Date.now() + HORAS_VALIDADE_TOKEN * 60 * 60 * 1000);
-
+    const { token, tokenExpira } = gerarTokenDeAtivacao();
     const criado = await this.usuarioRepository.criarPendente({ nome, email, perfil, token, tokenExpira });
 
     if (!criado) {
@@ -46,6 +51,24 @@ class UsuarioService {
     }
 
     return { sucesso: true, usuario: { id: criado.id, nome, email, perfil }, token };
+  }
+
+  // Para quando o primeiro link se perdeu ou expirou. Substitui o token antigo,
+  // então só o link mais recente vale. Conta que já tem senha não recebe link:
+  // ele permitiria trocar a senha de outra pessoa.
+  async gerarNovoLink(id) {
+    const usuario = await this.usuarioRepository.buscarPorId(id);
+    if (!usuario) {
+      return { sucesso: false, motivo: 'nao_encontrado' };
+    }
+
+    const { token, tokenExpira } = gerarTokenDeAtivacao();
+    const renovado = await this.usuarioRepository.renovarTokenDefinicaoSenha(id, { token, tokenExpira });
+    if (!renovado) {
+      return { sucesso: false, motivo: 'senha_ja_definida' };
+    }
+
+    return { sucesso: true, usuario, token };
   }
 
   // O link só serve para conta ativa e dentro do prazo — usado tanto para

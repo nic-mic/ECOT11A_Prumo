@@ -118,6 +118,48 @@ describe('Ativação pelo link (/definir-senha/:token)', () => {
   });
 });
 
+describe('Novo link de ativação', () => {
+  test('substitui um link expirado: a tela mostra o novo e ele ativa a conta', async () => {
+    const criado = await criarPeloPainel({ nome: 'João', email: 'joao@obra.com', perfil: 'trabalhador' });
+    await pool.query("UPDATE usuarios SET token_definicao_senha_expira = now() - interval '1 hour' WHERE id = $1", [criado.id]);
+
+    expect((await agente.get('/usuarios')).text).toContain(`/usuarios/${criado.id}/link-ativacao`);
+    await agente.post(`/usuarios/${criado.id}/link-ativacao`);
+
+    const { token_definicao_senha: novo } = await buscarUm('SELECT token_definicao_senha FROM usuarios WHERE id = $1', [criado.id]);
+    expect(novo).not.toBe(criado.token_definicao_senha);
+    expect((await agente.get('/usuarios')).text).toContain(`/definir-senha/${novo}`);
+
+    const senhas = { senha: 'minha-senha-1', confirmarSenha: 'minha-senha-1' };
+    const antigo = await request(app).post(`/definir-senha/${criado.token_definicao_senha}`).type('form').send(senhas);
+    const ativacao = await request(app).post(`/definir-senha/${novo}`).type('form').send(senhas);
+    expect(antigo.status).toBe(400);
+    expect(ativacao.headers.location).toBe('/');
+  });
+
+  test('conta com senha definida não mostra o botão nem recebe link', async () => {
+    const outro = await criarUsuario({ email: 'ana@obra.com' });
+
+    expect((await agente.get('/usuarios')).text).not.toContain(`/usuarios/${outro.id}/link-ativacao`);
+    const resposta = await agente.post(`/usuarios/${outro.id}/link-ativacao`);
+
+    expect(decodeURIComponent(resposta.headers.location)).toContain('já definiu a senha');
+    const salvo = await buscarUm('SELECT token_definicao_senha FROM usuarios WHERE id = $1', [outro.id]);
+    expect(salvo.token_definicao_senha).toBeNull();
+  });
+
+  test('só o administrador gera link', async () => {
+    const criado = await criarPeloPainel({ nome: 'João', email: 'joao@obra.com', perfil: 'trabalhador' });
+    const { agente: almoxarife } = await entrarComo('almoxarife');
+
+    const resposta = await almoxarife.post(`/usuarios/${criado.id}/link-ativacao`);
+
+    expect(resposta.status).toBe(403);
+    const salvo = await buscarUm('SELECT token_definicao_senha FROM usuarios WHERE id = $1', [criado.id]);
+    expect(salvo.token_definicao_senha).toBe(criado.token_definicao_senha);
+  });
+});
+
 describe('Edição e situação de usuários', () => {
   test('administrador altera o perfil de outro usuário', async () => {
     const outro = await criarUsuario({ nome: 'Ana', email: 'ana@obra.com', perfil: 'trabalhador' });

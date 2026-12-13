@@ -15,7 +15,7 @@
       <% if (sucesso) { %>
       <div class="alerta alerta-sucesso" role="status">
         <div class="alerta-corpo">
-          <strong>Usuário "<%= sucesso.nome %>" criado.</strong>
+          <strong><%= sucesso.titulo %></strong>
           <p>Envie este link pra ele definir a própria senha (expira em 48h):</p>
           <div class="link-ativacao">
             <input type="text" id="campo-link-ativacao" value="<%= sucesso.link %>" readonly />
@@ -80,6 +80,11 @@
                         <%= usuario.ativo ? 'Desativar' : 'Ativar' %>
                       </button>
                     </form>
+                    <% if (usuario.ativo && !usuario.senha_hash) { %>
+                    <form method="POST" action="/usuarios/<%= usuario.id %>/link-ativacao">
+                      <button type="submit" class="botao botao-secundario botao-compacto">Novo link</button>
+                    </form>
+                    <% } %>
                   </div>
                 </td>
               </tr>
