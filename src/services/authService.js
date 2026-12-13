@@ -33,7 +33,10 @@ class AuthService {
     const senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
 
     if (!senhaValida) {
-      const tentativas = usuario.tentativas_falhas + 1;
+      // Chegar aqui com bloqueado_until preenchido é ter um bloqueio já
+      // vencido: a contagem recomeça, senão um único erro bloquearia de novo.
+      const falhasAnteriores = usuario.bloqueado_until ? 0 : usuario.tentativas_falhas;
+      const tentativas = falhasAnteriores + 1;
 
       if (tentativas >= MAX_TENTATIVAS) {
         const bloqueadoUntil = new Date(Date.now() + BLOQUEIO_MINUTOS * 60 * 1000);

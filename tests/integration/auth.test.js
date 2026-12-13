@@ -152,6 +152,21 @@ describe('Login (/login)', () => {
     expect(comSenhaCerta.text).toContain('bloqueada por 15 minutos');
   });
 
+  test('passados os 15 minutos, errar uma vez não bloqueia de novo', async () => {
+    const usuario = await criarUsuario({ email: 'ana@obra.com' });
+    for (let i = 0; i < 5; i++) {
+      await tentarLogin('ana@obra.com', 'senha-errada');
+    }
+    await pool.query("UPDATE usuarios SET bloqueado_until = now() - interval '1 minute' WHERE id = $1", [usuario.id]);
+
+    const erroUnico = await tentarLogin('ana@obra.com', 'senha-errada');
+
+    expect(erroUnico.text).toContain('Usuário ou senha inválidos.');
+    const salvo = await buscarUm('SELECT tentativas_falhas, bloqueado_until FROM usuarios WHERE id = $1', [usuario.id]);
+    expect(salvo).toEqual({ tentativas_falhas: 1, bloqueado_until: null });
+    expect((await tentarLogin('ana@obra.com', SENHA_PADRAO)).headers.location).toBe('/');
+  });
+
   test('conta desativada não consegue entrar', async () => {
     await criarUsuario({ email: 'ana@obra.com', ativo: false });
 
